@@ -31,6 +31,7 @@
 #include "utilities/globalDefinitions.hpp"
 
 class ZBarrierSetRuntime : public AllStatic {
+  friend class AddressDeclarations;
 private:
   static oopDesc* load_barrier_on_oop_field_preloaded(oopDesc* o, oop* p);
   static zpointer load_barrier_on_oop_field_preloaded_store_good(oopDesc* o, oop* p);
@@ -46,18 +47,18 @@ private:
   static void clone(oopDesc* src, oopDesc* dst, size_t size);
 
 public:
-  static address load_barrier_on_oop_field_preloaded_addr(DecoratorSet decorators);
-  static address load_barrier_on_oop_field_preloaded_addr();
-  static address load_barrier_on_oop_field_preloaded_store_good_addr();
-  static address load_barrier_on_weak_oop_field_preloaded_addr();
-  static address load_barrier_on_phantom_oop_field_preloaded_addr();
-  static address no_keepalive_load_barrier_on_weak_oop_field_preloaded_addr();
-  static address no_keepalive_load_barrier_on_phantom_oop_field_preloaded_addr();
-  static address store_barrier_on_oop_field_with_healing_addr();
-  static address store_barrier_on_oop_field_without_healing_addr();
-  static address no_keepalive_store_barrier_on_oop_field_without_healing_addr();
-  static address store_barrier_on_native_oop_field_without_healing_addr();
-  static address load_barrier_on_oop_array_addr();
+  static AddressId load_barrier_on_oop_field_preloaded_addr(DecoratorSet decorators);
+  static AddressId load_barrier_on_oop_field_preloaded_addr();
+  static AddressId load_barrier_on_oop_field_preloaded_store_good_addr();
+  static AddressId load_barrier_on_weak_oop_field_preloaded_addr();
+  static AddressId load_barrier_on_phantom_oop_field_preloaded_addr();
+  static AddressId no_keepalive_load_barrier_on_weak_oop_field_preloaded_addr();
+  static AddressId no_keepalive_load_barrier_on_phantom_oop_field_preloaded_addr();
+  static AddressId store_barrier_on_oop_field_with_healing_addr();
+  static AddressId store_barrier_on_oop_field_without_healing_addr();
+  static AddressId no_keepalive_store_barrier_on_oop_field_without_healing_addr();
+  static AddressId store_barrier_on_native_oop_field_without_healing_addr();
+  static AddressId load_barrier_on_oop_array_addr();
   static address clone_addr();
 };
 

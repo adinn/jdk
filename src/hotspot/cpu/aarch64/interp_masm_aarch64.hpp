@@ -39,14 +39,14 @@ class InterpreterMacroAssembler: public MacroAssembler {
   // Interpreter specific version of call_VM_base
   using MacroAssembler::call_VM_leaf_base;
 
-  virtual void call_VM_leaf_base(address entry_point,
+  virtual void call_VM_leaf_base(AddressId entry_point,
                                  int number_of_arguments);
 
   virtual void call_VM_base(Register oop_result,
                             Register java_thread,
                             Register last_java_sp,
                             Label*   return_pc,
-                            address  entry_point,
+                            AddressId entry_point,
                             int number_of_arguments,
                             bool check_exceptions);
 
@@ -61,18 +61,18 @@ class InterpreterMacroAssembler: public MacroAssembler {
 
   // Use for vthread preemption
   void call_VM_preemptable(Register oop_result,
-                           address entry_point,
+                           AddressId entry_point,
                            Register arg_1,
                            bool check_exceptions = true);
   void call_VM_preemptable(Register oop_result,
-                           address entry_point,
+                           AddressId entry_point,
                            Register arg_1,
                            Register arg_2,
                            bool check_exceptions = true);
   void restore_after_resume(bool is_native);
  private:
   void call_VM_preemptable_helper(Register oop_result,
-                                  address entry_point,
+                                  AddressId entry_point,
                                   int number_of_arguments,
                                   bool check_exceptions);
 

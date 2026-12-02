@@ -1621,10 +1621,10 @@ JRT_END
 #endif // !PRODUCT
 
 #ifdef ASSERT
-bool InterpreterRuntime::is_preemptable_call(address entry_point) {
-  return entry_point == CAST_FROM_FN_PTR(address, InterpreterRuntime::monitorenter) ||
-         entry_point == CAST_FROM_FN_PTR(address, InterpreterRuntime::resolve_from_cache) ||
-         entry_point == CAST_FROM_FN_PTR(address, InterpreterRuntime::_new);
+bool InterpreterRuntime::is_preemptable_call(AddressId entry_point) {
+  return (entry_point == InterpreterRuntime_monitorenter_id ||
+          entry_point == InterpreterRuntime_resolve_from_cache_id ||
+          entry_point == InterpreterRuntime__new_id);
 }
 
 void InterpreterRuntime::generate_oop_map_alot() {

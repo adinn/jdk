@@ -31,6 +31,7 @@
 class JavaThread;
 
 class UpcallLinker {
+  friend class AddressDeclarations;
 private:
   static JavaThread* maybe_attach_and_get_thread();
 

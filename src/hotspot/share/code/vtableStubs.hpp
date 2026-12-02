@@ -211,4 +211,9 @@ void VtableStubs::vtable_stub_do(F f) {
   }
 }
 
+#ifndef PRODUCT
+
+extern "C" void bad_compiled_vtable_index(JavaThread* thread, oop receiver, int index);
+#endif // PRODUCT
+
 #endif // SHARE_CODE_VTABLESTUBS_HPP

@@ -216,7 +216,7 @@ void TemplateTable::patch_bytecode(Bytecodes::Code bc, Register bc_reg,
     __ cmpw(temp_reg, Bytecodes::_breakpoint);
     __ br(Assembler::NE, L_fast_patch);
     // Let breakpoint table handling rewrite to quicker bytecode
-    __ call_VM(noreg, CAST_FROM_FN_PTR(address, InterpreterRuntime::set_original_bytecode_at), rmethod, rbcp, bc_reg);
+    __ call_VM(noreg, InterpreterRuntime_set_original_bytecode_at_id, rmethod, rbcp, bc_reg);
     __ b(L_patch_done);
     __ bind(L_fast_patch);
   }
@@ -357,7 +357,7 @@ void TemplateTable::ldc(LdcType type)
 
   __ bind(call_ldc);
   __ mov(c_rarg1, is_ldc_wide(type) ? 1 : 0);
-  call_VM(r0, CAST_FROM_FN_PTR(address, InterpreterRuntime::ldc), c_rarg1);
+  call_VM(r0, InterpreterRuntime_ldc_id, c_rarg1);
   __ push_ptr(r0);
   __ verify_oop(r0);
   __ b(Done);
@@ -408,7 +408,7 @@ void TemplateTable::fast_aldc(LdcType type)
   __ load_resolved_reference_at_index(result, tmp);
   __ cbnz(result, resolved);
 
-  address entry = CAST_FROM_FN_PTR(address, InterpreterRuntime::resolve_ldc);
+  AddressId entry = InterpreterRuntime_resolve_ldc_id;
 
   // first time invocation - must resolve first
   __ mov(rarg, (int)bytecode());
@@ -422,7 +422,7 @@ void TemplateTable::fast_aldc(LdcType type)
     Label notNull;
 
     // Stash null_sentinel address to get its value later
-    __ movptr(rarg, (uintptr_t)Universe::the_null_sentinel_addr());
+    __ movptr(rarg, BarePointer((uintptr_t)Universe::the_null_sentinel_addr()));
     __ ldr(tmp, Address(rarg));
     __ resolve_oop_handle(tmp, r5, rscratch2);
     __ cmpoop(result, tmp);
@@ -482,7 +482,7 @@ void TemplateTable::condy_helper(Label& Done)
   Register flags = r2;
   Register off = r3;
 
-  address entry = CAST_FROM_FN_PTR(address, InterpreterRuntime::resolve_ldc);
+  AddressId entry = InterpreterRuntime_resolve_ldc_id;
 
   __ mov(rarg, (int) bytecode());
   __ call_VM(obj, entry, rarg);
@@ -758,7 +758,7 @@ void TemplateTable::index_check(Register array, Register index)
   __ br(Assembler::LO, ok);
   // ??? convention: move array into r3 for exception message
   __ mov(r3, array);
-  __ mov(rscratch1, Interpreter::_throw_ArrayIndexOutOfBoundsException_entry);
+  __ mov(rscratch1, BareAddress(Interpreter::_throw_ArrayIndexOutOfBoundsException_entry));
   __ br(rscratch1);
   __ bind(ok);
 }
@@ -829,7 +829,7 @@ void TemplateTable::aaload()
 
     __ b(done);
     __ bind(is_flat_array);
-    __ call_VM(r0, CAST_FROM_FN_PTR(address, InterpreterRuntime::flat_array_load), r0, r1);
+    __ call_VM(r0, InterpreterRuntime_flat_array_load_id, r0, r1);
     __ bind(done);
   } else {
     __ add(r1, r1, arrayOopDesc::base_offset_in_bytes(T_OBJECT) >> LogBytesPerHeapOop);
@@ -1207,7 +1207,7 @@ void TemplateTable::aastore() {
     __ ldr(r0, at_tos());    // value
     __ ldr(r3, at_tos_p1()); // index
     __ ldr(r2, at_tos_p2()); // array
-    __ call_VM(noreg, CAST_FROM_FN_PTR(address, InterpreterRuntime::flat_array_store), r0, r2, r3);
+    __ call_VM(noreg, InterpreterRuntime_flat_array_store_id, r0, r2, r3);
   }
 
   // Pop stack arguments
@@ -1437,7 +1437,7 @@ void TemplateTable::idiv()
   // explicitly check for div0
   Label no_div0;
   __ cbnzw(r0, no_div0);
-  __ mov(rscratch1, Interpreter::_throw_ArithmeticException_entry);
+  __ mov(rscratch1, BareAddress(Interpreter::_throw_ArithmeticException_entry));
   __ br(rscratch1);
   __ bind(no_div0);
   __ pop_i(r1);
@@ -1451,7 +1451,7 @@ void TemplateTable::irem()
   // explicitly check for div0
   Label no_div0;
   __ cbnzw(r0, no_div0);
-  __ mov(rscratch1, Interpreter::_throw_ArithmeticException_entry);
+  __ mov(rscratch1, BareAddress(Interpreter::_throw_ArithmeticException_entry));
   __ br(rscratch1);
   __ bind(no_div0);
   __ pop_i(r1);
@@ -1472,7 +1472,7 @@ void TemplateTable::ldiv()
   // explicitly check for div0
   Label no_div0;
   __ cbnz(r0, no_div0);
-  __ mov(rscratch1, Interpreter::_throw_ArithmeticException_entry);
+  __ mov(rscratch1, BareAddress(Interpreter::_throw_ArithmeticException_entry));
   __ br(rscratch1);
   __ bind(no_div0);
   __ pop_l(r1);
@@ -1486,7 +1486,7 @@ void TemplateTable::lrem()
   // explicitly check for div0
   Label no_div0;
   __ cbnz(r0, no_div0);
-  __ mov(rscratch1, Interpreter::_throw_ArithmeticException_entry);
+  __ mov(rscratch1, BareAddress(Interpreter::_throw_ArithmeticException_entry));
   __ br(rscratch1);
   __ bind(no_div0);
   __ pop_l(r1);
@@ -1542,7 +1542,7 @@ void TemplateTable::fop2(Operation op)
   case rem:
     __ fmovs(v1, v0);
     __ pop_f(v0);
-    __ call_VM_leaf(CAST_FROM_FN_PTR(address, SharedRuntime::frem));
+    __ call_VM_leaf(SharedRuntime_frem_id);
     break;
   default:
     ShouldNotReachHere();
@@ -1574,7 +1574,7 @@ void TemplateTable::dop2(Operation op)
   case rem:
     __ fmovd(v1, v0);
     __ pop_d(v0);
-    __ call_VM_leaf(CAST_FROM_FN_PTR(address, SharedRuntime::drem));
+    __ call_VM_leaf(SharedRuntime_drem_id);
     break;
   default:
     ShouldNotReachHere();
@@ -1715,7 +1715,7 @@ void TemplateTable::convert()
     __ fcvtzsw(r0, v0);
     __ get_fpsr(r1);
     __ cbzw(r1, L_Okay);
-    __ call_VM_leaf(CAST_FROM_FN_PTR(address, SharedRuntime::f2i));
+    __ call_VM_leaf(SharedRuntime_f2i_id);
     __ bind(L_Okay);
   }
     break;
@@ -1726,7 +1726,7 @@ void TemplateTable::convert()
     __ fcvtzs(r0, v0);
     __ get_fpsr(r1);
     __ cbzw(r1, L_Okay);
-    __ call_VM_leaf(CAST_FROM_FN_PTR(address, SharedRuntime::f2l));
+    __ call_VM_leaf(SharedRuntime_f2l_id);
     __ bind(L_Okay);
   }
     break;
@@ -1740,7 +1740,7 @@ void TemplateTable::convert()
     __ fcvtzdw(r0, v0);
     __ get_fpsr(r1);
     __ cbzw(r1, L_Okay);
-    __ call_VM_leaf(CAST_FROM_FN_PTR(address, SharedRuntime::d2i));
+    __ call_VM_leaf(SharedRuntime_d2i_id);
     __ bind(L_Okay);
   }
     break;
@@ -1751,7 +1751,7 @@ void TemplateTable::convert()
     __ fcvtzd(r0, v0);
     __ get_fpsr(r1);
     __ cbzw(r1, L_Okay);
-    __ call_VM_leaf(CAST_FROM_FN_PTR(address, SharedRuntime::d2l));
+    __ call_VM_leaf(SharedRuntime_d2l_id);
     __ bind(L_Okay);
   }
     break;
@@ -1874,8 +1874,7 @@ void TemplateTable::branch(bool is_jsr, bool is_wide)
     __ cbnz(rscratch1, has_counters);
     __ push(r0);
     __ push(r2);
-    __ call_VM(noreg, CAST_FROM_FN_PTR(address,
-            InterpreterRuntime::build_method_counters), rmethod);
+    __ call_VM(noreg, InterpreterRuntime_build_method_counters_id, rmethod);
     __ pop(r2);
     __ pop(r0);
     __ ldr(rscratch1, Address(rmethod, Method::method_counters_offset()));
@@ -1921,10 +1920,7 @@ void TemplateTable::branch(bool is_jsr, bool is_wide)
     __ neg(r2, r2);
     __ add(r2, r2, rbcp);     // branch bcp
     // IcoResult frequency_counter_overflow([JavaThread*], address branch_bcp)
-    __ call_VM(noreg,
-               CAST_FROM_FN_PTR(address,
-                                InterpreterRuntime::frequency_counter_overflow),
-               r2);
+    __ call_VM(noreg, InterpreterRuntime_frequency_counter_overflow_id, r2);
     __ load_unsigned_byte(r1, Address(rbcp, 0));  // restore target bytecode
 
     // r0: osr nmethod (osr ok) or null (osr not possible)
@@ -1945,7 +1941,7 @@ void TemplateTable::branch(bool is_jsr, bool is_wide)
 
     JFR_ONLY(__ enter_jfr_critical_section();)
 
-    call_VM(noreg, CAST_FROM_FN_PTR(address, SharedRuntime::OSR_migration_begin));
+    call_VM(noreg, SharedRuntime_OSR_migration_begin_id);
 
     // r0 is OSR buffer, move it to expected parameter location
     __ mov(j_rarg0, r0);
@@ -2072,7 +2068,7 @@ void TemplateTable::if_acmp(Condition cc) {
 void TemplateTable::invoke_is_substitutable(Register aobj, Register bobj,
                                             Label& is_subst, Label& not_subst) {
 
-  __ call_VM(noreg, CAST_FROM_FN_PTR(address, InterpreterRuntime::is_substitutable), aobj, bobj);
+  __ call_VM(noreg, InterpreterRuntime_is_substitutable_id, aobj, bobj);
   // Restored... r0 answer, jmp to outcome...
   __ cbz(r0, not_subst);
   __ b(is_subst);
@@ -2304,7 +2300,7 @@ void TemplateTable::_return(TosState state)
     Label skip_register_finalizer;
     __ tbz(r3, exact_log2(KlassFlags::_misc_has_finalizer), skip_register_finalizer);
 
-    __ call_VM(noreg, CAST_FROM_FN_PTR(address, InterpreterRuntime::register_finalizer), c_rarg1);
+    __ call_VM(noreg, InterpreterRuntime_register_finalizer_id, c_rarg1);
 
     __ bind(skip_register_finalizer);
   }
@@ -2322,7 +2318,7 @@ void TemplateTable::_return(TosState state)
     __ tbz(rscratch1, log2i_exact(SafepointMechanism::poll_bit()), no_safepoint);
     __ push(state);
     __ push_cont_fastpath(rthread);
-    __ call_VM(noreg, CAST_FROM_FN_PTR(address, InterpreterRuntime::at_safepoint));
+    __ call_VM(noreg, InterpreterRuntime_at_safepoint_id);
     __ pop_cont_fastpath(rthread);
     __ pop(state);
     __ bind(no_safepoint);
@@ -2405,7 +2401,7 @@ void TemplateTable::resolve_cache_and_index_for_method(int byte_no,
 
   // resolve first time through
   // Class initialization barrier slow path lands here as well.
-  address entry = CAST_FROM_FN_PTR(address, InterpreterRuntime::resolve_from_cache);
+  AddressId entry = InterpreterRuntime_resolve_from_cache_id;
   __ mov(temp, (int) code);
   __ call_VM_preemptable(noreg, entry, temp);
 
@@ -2457,7 +2453,7 @@ void TemplateTable::resolve_cache_and_index_for_field(int byte_no,
 
   // resolve first time through
   // Class initialization barrier slow path lands here as well.
-  address entry = CAST_FROM_FN_PTR(address, InterpreterRuntime::resolve_from_cache);
+  AddressId entry = InterpreterRuntime_resolve_from_cache_id;
   __ mov(temp, (int) code);
   __ call_VM_preemptable(noreg, entry, temp);
 
@@ -2618,7 +2614,7 @@ void TemplateTable::load_invokedynamic_entry(Register method) {
   Bytecodes::Code code = bytecode();
 
   // Call to the interpreter runtime to resolve invokedynamic
-  address entry = CAST_FROM_FN_PTR(address, InterpreterRuntime::resolve_from_cache);
+  AddressId entry = InterpreterRuntime_resolve_from_cache_id;
   __ mov(method, code); // this is essentially Bytecodes::_invokedynamic
   __ call_VM(noreg, entry, method);
   // Update registers with resolved info
@@ -2657,7 +2653,7 @@ void TemplateTable::load_invokedynamic_entry(Register method) {
   // like x86
   {
     const address table_addr = (address) Interpreter::invoke_return_entry_table_for(code);
-    __ mov(rscratch1, table_addr);
+    __ mov(rscratch1, BareAddress(table_addr));
     __ ldr(lr, Address(rscratch1, index, Address::lsl(3)));
   }
 }
@@ -2688,9 +2684,7 @@ void TemplateTable::jvmti_post_field_access(Register cache, Register index,
     }
     // c_rarg1: object pointer or null
     // c_rarg2: cache entry pointer
-    __ call_VM(noreg, CAST_FROM_FN_PTR(address,
-                                       InterpreterRuntime::post_field_access),
-               c_rarg1, c_rarg2);
+    __ call_VM(noreg, InterpreterRuntime_post_field_access_id, c_rarg1, c_rarg2);
     __ load_field_entry(cache, index);
     __ bind(L1);
   }
@@ -2956,10 +2950,7 @@ void TemplateTable::jvmti_post_field_mod(Register cache, Register index, bool is
     // c_rarg1: object pointer set up above (null if static)
     // c_rarg2: cache entry pointer
     // c_rarg3: jvalue object on the stack
-    __ call_VM(noreg,
-               CAST_FROM_FN_PTR(address,
-                                InterpreterRuntime::post_field_modification),
-               c_rarg1, c_rarg2, c_rarg3);
+    __ call_VM(noreg, InterpreterRuntime_post_field_modification_id, c_rarg1, c_rarg2, c_rarg3);
     __ load_field_entry(cache, index);
     __ bind(L1);
   }
@@ -3244,10 +3235,7 @@ void TemplateTable::jvmti_post_fast_field_mod() {
     // r19: object pointer copied above
     // c_rarg2: cache entry pointer
     // c_rarg3: jvalue object on the stack
-    __ call_VM(noreg,
-               CAST_FROM_FN_PTR(address,
-                                InterpreterRuntime::post_field_modification),
-               r19, c_rarg2, c_rarg3);
+    __ call_VM(noreg, InterpreterRuntime_post_field_modification_id, r19, c_rarg2, c_rarg3);
 
     switch (bytecode()) {             // restore tos values
     case Bytecodes::_fast_vputfield: // fall through
@@ -3378,10 +3366,7 @@ void TemplateTable::fast_accessfield(TosState state)
     __ mov(c_rarg1, r0);
     // c_rarg1: object pointer copied above
     // c_rarg2: cache entry pointer
-    __ call_VM(noreg,
-               CAST_FROM_FN_PTR(address,
-                                InterpreterRuntime::post_field_access),
-               c_rarg1, c_rarg2);
+    __ call_VM(noreg, InterpreterRuntime_post_field_access_id, c_rarg1, c_rarg2);
     __ pop_ptr(r0); // restore object pointer
     __ bind(L1);
   }
@@ -3544,7 +3529,7 @@ void TemplateTable::prepare_invoke(Register cache, Register recv) {
   // load return address
   {
     const address table_addr = (address) Interpreter::invoke_return_entry_table_for(code);
-    __ mov(rscratch1, table_addr);
+    __ mov(rscratch1, BareAddress(table_addr));
     __ ldr(lr, Address(rscratch1, rscratch2, Address::lsl(3)));
   }
 }
@@ -3753,7 +3738,7 @@ void TemplateTable::invokeinterface(int byte_no) {
   __ restore_bcp();      // bcp must be correct for exception handler   (was destroyed)
   __ restore_locals();   // make sure locals pointer is correct as well (was destroyed)
   // Pass arguments for generating a verbose error message.
-  __ call_VM(noreg, CAST_FROM_FN_PTR(address, InterpreterRuntime::throw_AbstractMethodErrorVerbose), r3, r16);
+  __ call_VM(noreg, InterpreterRuntime_throw_AbstractMethodErrorVerbose_id, r3, r16);
   // the call_VM checks for exception, so we should never return here.
   __ should_not_reach_here();
 
@@ -3762,8 +3747,7 @@ void TemplateTable::invokeinterface(int byte_no) {
   __ restore_bcp();      // bcp must be correct for exception handler   (was destroyed)
   __ restore_locals();   // make sure locals pointer is correct as well (was destroyed)
   // Pass arguments for generating a verbose error message.
-  __ call_VM(noreg, CAST_FROM_FN_PTR(address,
-                   InterpreterRuntime::throw_IncompatibleClassChangeErrorVerbose), r3, r0);
+  __ call_VM(noreg, InterpreterRuntime_throw_IncompatibleClassChangeErrorVerbose_id, r3, r0);
   // the call_VM checks for exception, so we should never return here.
   __ should_not_reach_here();
   return;
@@ -3901,7 +3885,8 @@ void TemplateTable::_new() {
       __ ldr(rscratch1, Address(r4, Klass::prototype_header_offset()));
       __ str(rscratch1, Address(r0, oopDesc::mark_offset_in_bytes()));
     } else {
-      __ mov(rscratch1, (intptr_t)markWord::prototype().value());
+      //__ mov(rscratch1, (intptr_t)markWord::prototype().value());
+      __ mov(rscratch1, BareAddress((address)markWord::prototype().value()));
       __ str(rscratch1, Address(r0, oopDesc::mark_offset_in_bytes()));
     }
     if (!UseCompactObjectHeaders) {
@@ -3912,8 +3897,7 @@ void TemplateTable::_new() {
     if (DTraceAllocProbes) {
       // Trigger dtrace event for fastpath
       __ push(atos); // save the return value
-      __ call_VM_leaf(
-           CAST_FROM_FN_PTR(address, static_cast<int (*)(oopDesc*)>(SharedRuntime::dtrace_object_alloc)), r0);
+      __ call_VM_leaf(SharedRuntime_dtrace_object_alloc_oop_id, r0);
       __ pop(atos); // restore the return value
 
     }
@@ -3924,7 +3908,7 @@ void TemplateTable::_new() {
   __ bind(slow_case);
   __ get_constant_pool(c_rarg1);
   __ get_unsigned_2_byte_index_at_bcp(c_rarg2, 1);
-  __ call_VM_preemptable(r0, CAST_FROM_FN_PTR(address, InterpreterRuntime::_new), c_rarg1, c_rarg2);
+  __ call_VM_preemptable(r0, InterpreterRuntime__new_id, c_rarg1, c_rarg2);
   __ verify_oop(r0);
 
   // continue
@@ -3937,8 +3921,7 @@ void TemplateTable::newarray() {
   transition(itos, atos);
   __ load_unsigned_byte(c_rarg1, at_bcp(1));
   __ mov(c_rarg2, r0);
-  call_VM(r0, CAST_FROM_FN_PTR(address, InterpreterRuntime::newarray),
-          c_rarg1, c_rarg2);
+  call_VM(r0, InterpreterRuntime_newarray_id, c_rarg1, c_rarg2);
   // Must prevent reordering of stores for object initialization with stores that publish the new object.
   __ membar(Assembler::StoreStore);
 }
@@ -3948,8 +3931,7 @@ void TemplateTable::anewarray() {
   __ get_unsigned_2_byte_index_at_bcp(c_rarg2, 1);
   __ get_constant_pool(c_rarg1);
   __ mov(c_rarg3, r0);
-  call_VM(r0, CAST_FROM_FN_PTR(address, InterpreterRuntime::anewarray),
-          c_rarg1, c_rarg2, c_rarg3);
+  call_VM(r0, InterpreterRuntime_anewarray_id, c_rarg1, c_rarg2, c_rarg3);
   // Must prevent reordering of stores for object initialization with stores that publish the new object.
   __ membar(Assembler::StoreStore);
 }
@@ -3976,7 +3958,7 @@ void TemplateTable::checkcast()
   __ br(Assembler::EQ, quicked);
 
   __ push(atos); // save receiver for result, and for GC
-  call_VM(r0, CAST_FROM_FN_PTR(address, InterpreterRuntime::quicken_io_cc));
+  call_VM(r0, InterpreterRuntime_quicken_io_cc_id);
   __ get_vm_result_metadata(r0, rthread);
   __ pop(r3); // restore receiver
   __ b(resolved);
@@ -4028,7 +4010,7 @@ void TemplateTable::instanceof() {
   __ br(Assembler::EQ, quicked);
 
   __ push(atos); // save receiver for result, and for GC
-  call_VM(r0, CAST_FROM_FN_PTR(address, InterpreterRuntime::quicken_io_cc));
+  call_VM(r0, InterpreterRuntime_quicken_io_cc_id);
   __ get_vm_result_metadata(r0, rthread);
   __ pop(r3); // restore receiver
   __ verify_oop(r3);
@@ -4077,15 +4059,11 @@ void TemplateTable::_breakpoint() {
 
   // get the unpatched byte code
   __ get_method(c_rarg1);
-  __ call_VM(noreg,
-             CAST_FROM_FN_PTR(address,
-                              InterpreterRuntime::get_original_bytecode_at),
-             c_rarg1, rbcp);
+  __ call_VM(noreg, InterpreterRuntime_get_original_bytecode_at_id, c_rarg1, rbcp);
   __ mov(r19, r0);
 
   // post the breakpoint event
-  __ call_VM(noreg,
-             CAST_FROM_FN_PTR(address, InterpreterRuntime::_breakpoint),
+  __ call_VM(noreg, InterpreterRuntime__breakpoint_id,
              rmethod, rbcp);
 
   // complete the execution of original bytecode
@@ -4236,8 +4214,7 @@ void TemplateTable::monitorenter()
 
   __ bind(is_value_type);
   if (Arguments::is_valhalla_enabled()) {
-    __ call_VM(noreg, CAST_FROM_FN_PTR(address,
-                      InterpreterRuntime::throw_identity_exception), r0);
+    __ call_VM(noreg, InterpreterRuntime_throw_identity_exception_id, r0);
     __ should_not_reach_here();
   }
 }
@@ -4258,8 +4235,7 @@ void TemplateTable::monitorexit()
     __ andr(rscratch1, rscratch1, rscratch2);
     __ cmp(rscratch1, rscratch2);
     __ br(Assembler::NE, has_identity);
-    __ call_VM(noreg, CAST_FROM_FN_PTR(address,
-                       InterpreterRuntime::throw_illegal_monitor_state_exception));
+    __ call_VM(noreg, InterpreterRuntime_throw_illegal_monitor_state_exception_id);
     __ should_not_reach_here();
     __ bind(has_identity);
   }
@@ -4299,8 +4275,7 @@ void TemplateTable::monitorexit()
   }
 
   // error handling. Unlocking was not block-structured
-  __ call_VM(noreg, CAST_FROM_FN_PTR(address,
-                   InterpreterRuntime::throw_illegal_monitor_state_exception));
+  __ call_VM(noreg, InterpreterRuntime_throw_illegal_monitor_state_exception_id);
   __ should_not_reach_here();
 
   // call run-time routine
@@ -4315,7 +4290,7 @@ void TemplateTable::monitorexit()
 void TemplateTable::wide()
 {
   __ load_unsigned_byte(r19, at_bcp(1));
-  __ mov(rscratch1, (address)Interpreter::_wentry_point);
+  __ mov(rscratch1, BareAddress((address)Interpreter::_wentry_point));
   __ ldr(rscratch1, Address(rscratch1, r19, Address::uxtw(3)));
   __ br(rscratch1);
 }
@@ -4329,9 +4304,7 @@ void TemplateTable::multianewarray() {
   // first_addr = last_addr + (ndims - 1) * wordSize
   __ lea(c_rarg1, Address(esp, r0, Address::uxtw(3)));
   __ sub(c_rarg1, c_rarg1, wordSize);
-  call_VM(r0,
-          CAST_FROM_FN_PTR(address, InterpreterRuntime::multianewarray),
-          c_rarg1);
+  call_VM(r0, InterpreterRuntime_multianewarray_id, c_rarg1);
   __ load_unsigned_byte(r1, at_bcp(3));
   __ lea(esp, Address(esp, r1, Address::uxtw(3)));
 }

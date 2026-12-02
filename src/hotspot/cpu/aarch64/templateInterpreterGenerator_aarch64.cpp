@@ -82,10 +82,7 @@ address TemplateInterpreterGenerator::generate_slow_signature_handler() {
   // adjust sp
   __ sub(sp, c_rarg3, 18 * wordSize);
   __ str(lr, Address(__ pre(sp, -2 * wordSize)));
-  __ call_VM(noreg,
-             CAST_FROM_FN_PTR(address,
-                              InterpreterRuntime::slow_signature_handler),
-             rmethod, rlocals, c_rarg3);
+  __ call_VM(noreg, InterpreterRuntime_slow_signature_handler_id, rmethod, rlocals, c_rarg3);
 
   // r0: result handler
 
@@ -293,7 +290,7 @@ void TemplateInterpreterGenerator::generate_transcendental_entry(AbstractInterpr
     ShouldNotReachHere();
     fn = nullptr;  // unreachable
   }
-  __ mov(rscratch1, fn);
+  __ mov(rscratch1, BareAddress(fn));
   __ blr(rscratch1);
 }
 
@@ -347,9 +344,7 @@ address TemplateInterpreterGenerator::generate_abstract_entry(void) {
   __ restore_locals();   // make sure locals pointer is correct as well (was destroyed)
 
   // throw exception
-  __ call_VM(noreg, CAST_FROM_FN_PTR(address,
-                                     InterpreterRuntime::throw_AbstractMethodErrorWithMethod),
-                                     rmethod);
+  __ call_VM(noreg, InterpreterRuntime_throw_AbstractMethodErrorWithMethod_id, rmethod);
   // the call_VM checks for exception, so we should never return here.
   __ should_not_reach_here();
 
@@ -382,9 +377,7 @@ address TemplateInterpreterGenerator::generate_StackOverflowError_handler() {
   // exception happened
   __ empty_expression_stack();
   // throw exception
-  __ call_VM(noreg,
-             CAST_FROM_FN_PTR(address,
-                              InterpreterRuntime::throw_StackOverflowError));
+  __ call_VM(noreg, InterpreterRuntime_throw_StackOverflowError_id);
   return entry;
 }
 
@@ -399,11 +392,7 @@ address TemplateInterpreterGenerator::generate_ArrayIndexOutOfBounds_handler() {
   __ movw(c_rarg2, r1);
   // ??? convention: expect array in register r3
   __ mov(c_rarg1, r3);
-  __ call_VM(noreg,
-             CAST_FROM_FN_PTR(address,
-                              InterpreterRuntime::
-                              throw_ArrayIndexOutOfBoundsException),
-             c_rarg1, c_rarg2);
+  __ call_VM(noreg, InterpreterRuntime_throw_ArrayIndexOutOfBoundsException_id, c_rarg1, c_rarg2);
   return entry;
 }
 
@@ -417,11 +406,8 @@ address TemplateInterpreterGenerator::generate_ClassCastException_handler() {
   // exception happened
   __ empty_expression_stack();
 
-  __ call_VM(noreg,
-             CAST_FROM_FN_PTR(address,
-                              InterpreterRuntime::
-                              throw_ClassCastException),
-             c_rarg1);
+  __ call_VM(noreg, InterpreterRuntime_throw_ClassCastException_id, c_rarg1);
+
   return entry;
 }
 
@@ -439,10 +425,7 @@ address TemplateInterpreterGenerator::generate_exception_handler_common(
   // setup parameters
   __ lea(c_rarg1, Address((address)name));
   if (pass_oop) {
-    __ call_VM(r0, CAST_FROM_FN_PTR(address,
-                                    InterpreterRuntime::
-                                    create_klass_exception),
-               c_rarg1, c_rarg2);
+    __ call_VM(r0, InterpreterRuntime_create_klass_exception_id, c_rarg1, c_rarg2);
   } else {
     // kind of lame ExternalAddress can't take null because
     // external_word_Relocation will assert.
@@ -451,9 +434,7 @@ address TemplateInterpreterGenerator::generate_exception_handler_common(
     } else {
       __ mov(c_rarg2, NULL_WORD);
     }
-    __ call_VM(r0,
-               CAST_FROM_FN_PTR(address, InterpreterRuntime::create_exception),
-               c_rarg1, c_rarg2);
+    __ call_VM(r0, InterpreterRuntime_create_exception_id, c_rarg1, c_rarg2);
   }
   // throw exception
   __ b(address(Interpreter::throw_exception_entry()));
@@ -535,9 +516,7 @@ address TemplateInterpreterGenerator::generate_deopt_entry_for(TosState state,
     Label L;
     __ ldr(rscratch1, Address(rthread, Thread::pending_exception_offset()));
     __ cbz(rscratch1, L);
-    __ call_VM(noreg,
-               CAST_FROM_FN_PTR(address,
-                                InterpreterRuntime::throw_pending_exception));
+    __ call_VM(noreg, InterpreterRuntime_throw_pending_exception_id);
     __ should_not_reach_here();
     __ bind(L);
   }
@@ -577,7 +556,7 @@ address TemplateInterpreterGenerator::generate_result_handler_for(
 
 address TemplateInterpreterGenerator::generate_safept_entry_for(
         TosState state,
-        address runtime_entry) {
+        AddressId runtime_entry) {
   address entry = __ pc();
   __ push(state);
   __ push_cont_fastpath(rthread);
@@ -674,10 +653,7 @@ void TemplateInterpreterGenerator::generate_counter_overflow(Label& do_continue)
   // compilation did not complete (either went background or bailed
   // out).
   __ mov(c_rarg1, 0);
-  __ call_VM(noreg,
-             CAST_FROM_FN_PTR(address,
-                              InterpreterRuntime::frequency_counter_overflow),
-             c_rarg1);
+  __ call_VM(noreg, InterpreterRuntime_frequency_counter_overflow_id, c_rarg1);
 
   __ b(do_continue);
 }
@@ -1307,10 +1283,7 @@ address TemplateInterpreterGenerator::generate_native_entry(bool synchronized) {
     Label L;
     __ ldr(t, Address(rmethod, Method::signature_handler_offset()));
     __ cbnz(t, L);
-    __ call_VM(noreg,
-               CAST_FROM_FN_PTR(address,
-                                InterpreterRuntime::prepare_native_call),
-               rmethod);
+    __ call_VM(noreg, InterpreterRuntime_prepare_native_call_id, rmethod);
     __ ldr(t, Address(rmethod, Method::signature_handler_offset()));
     __ bind(L);
   }
@@ -1359,10 +1332,7 @@ address TemplateInterpreterGenerator::generate_native_entry(bool synchronized) {
     __ lea(rscratch2, unsatisfied);
     __ cmp(r10, rscratch2);
     __ br(Assembler::NE, L);
-    __ call_VM(noreg,
-               CAST_FROM_FN_PTR(address,
-                                InterpreterRuntime::prepare_native_call),
-               rmethod);
+    __ call_VM(noreg, InterpreterRuntime_prepare_native_call_id, rmethod);
     __ get_method(rmethod);
     __ ldr(r10, Address(rmethod, Method::native_function_offset()));
     __ bind(L);
@@ -1529,9 +1499,7 @@ address TemplateInterpreterGenerator::generate_native_entry(bool synchronized) {
     // used in call_VM_base(); i.e., we should use the
     // StubRoutines::forward_exception code. For now this doesn't work
     // here because the rsp is not correctly set at this point.
-    __ MacroAssembler::call_VM(noreg,
-                               CAST_FROM_FN_PTR(address,
-                               InterpreterRuntime::throw_pending_exception));
+    __ MacroAssembler::call_VM(noreg, InterpreterRuntime_throw_pending_exception_id);
     __ should_not_reach_here();
     __ bind(L);
   }
@@ -1558,9 +1526,7 @@ address TemplateInterpreterGenerator::generate_native_entry(bool synchronized) {
       __ cbnz(t, unlock);
 
       // Entry already unlocked, need to throw exception
-      __ MacroAssembler::call_VM(noreg,
-                                 CAST_FROM_FN_PTR(address,
-                   InterpreterRuntime::throw_illegal_monitor_state_exception));
+      __ MacroAssembler::call_VM(noreg, InterpreterRuntime_throw_illegal_monitor_state_exception_id);
       __ should_not_reach_here();
 
       __ bind(unlock);
@@ -1585,7 +1551,7 @@ address TemplateInterpreterGenerator::generate_native_entry(bool synchronized) {
   __ push(dtos);
   __ push(ltos);
   __ set_last_Java_frame(esp, rfp, __ pc(), rscratch1);
-  __ super_call_VM_leaf(CAST_FROM_FN_PTR(address, InterpreterRuntime::at_unwind), rthread);
+  __ super_call_VM_leaf(InterpreterRuntime_at_unwind_id, rthread);
   __ reset_last_Java_frame(true);
   __ pop(ltos);
   __ pop(dtos);
@@ -1841,10 +1807,7 @@ void TemplateInterpreterGenerator::generate_throw_exception() {
   // an exception
   __ empty_expression_stack();
   // find exception handler address and preserve exception oop
-  __ call_VM(r3,
-             CAST_FROM_FN_PTR(address,
-                          InterpreterRuntime::exception_handler_for_exception),
-             c_rarg1);
+  __ call_VM(r3, InterpreterRuntime_exception_handler_for_exception_id, c_rarg1);
 
   // Restore machine SP
   __ restore_sp_after_call();
@@ -1894,8 +1857,7 @@ void TemplateInterpreterGenerator::generate_throw_exception() {
     __ ldr(c_rarg1, Address(rfp, frame::return_addr_offset * wordSize));
     // This is a return address, so requires authenticating for PAC.
     __ authenticate_return_address(c_rarg1);
-    __ super_call_VM_leaf(CAST_FROM_FN_PTR(address,
-                               InterpreterRuntime::interpreter_contains), c_rarg1);
+    __ super_call_VM_leaf(InterpreterRuntime_interpreter_contains_id, c_rarg1);
     __ cbnz(r0, caller_not_deoptimized);
 
     // Compute size of arguments for saving when returning to
@@ -1909,10 +1871,7 @@ void TemplateInterpreterGenerator::generate_throw_exception() {
     __ sub(rlocals, rlocals, r0);
     __ add(rlocals, rlocals, wordSize);
     // Save these arguments
-    __ super_call_VM_leaf(CAST_FROM_FN_PTR(address,
-                                           Deoptimization::
-                                           popframe_preserve_args),
-                          rthread, r0, rlocals);
+    __ super_call_VM_leaf(Deoptimization_popframe_preserve_args_id, rthread, r0, rlocals);
 
     __ remove_activation(vtos,
                          /* throw_monitor_exception */ false,
@@ -1968,7 +1927,7 @@ void TemplateInterpreterGenerator::generate_throw_exception() {
     // Detect such a case in the InterpreterRuntime function and return the member name argument, or null.
 
     __ ldr(c_rarg0, Address(rlocals, 0));
-    __ call_VM(r0, CAST_FROM_FN_PTR(address, InterpreterRuntime::member_name_arg_or_null), c_rarg0, rmethod, rbcp);
+    __ call_VM(r0, InterpreterRuntime_member_name_arg_or_null_id, c_rarg0, rmethod, rbcp);
 
     __ cbz(r0, L_done);
 
@@ -2002,9 +1961,7 @@ void TemplateInterpreterGenerator::generate_throw_exception() {
   // esp: expression stack of caller
   // rfp: fp of caller
   __ stp(r0, lr, Address(__ pre(sp, -2 * wordSize)));  // save exception & return address
-  __ super_call_VM_leaf(CAST_FROM_FN_PTR(address,
-                          SharedRuntime::exception_handler_for_return_address),
-                        rthread, lr);
+  __ super_call_VM_leaf(SharedRuntime_exception_handler_for_return_address_id, rthread, lr);
   __ mov(r1, r0);                               // save exception handler
   __ ldp(r0, lr, Address(__ post(sp, 2 * wordSize)));  // restore exception & return address
   // We might be returning to a deopt handler that expects r3 to
@@ -2091,9 +2048,7 @@ address TemplateInterpreterGenerator::generate_trace_code(TosState state) {
   __ push(state);
   __ push(RegSet::range(r0, r15), sp);
   __ mov(c_rarg2, r0);  // Pass itos
-  __ call_VM(noreg,
-             CAST_FROM_FN_PTR(address, InterpreterRuntime::trace_bytecode),
-             c_rarg1, c_rarg2, c_rarg3);
+  __ call_VM(noreg, InterpreterRuntime_trace_bytecode_id, c_rarg1, c_rarg2, c_rarg3);
   __ pop(RegSet::range(r0, r15), sp);
   __ pop(state);
   __ pop(lr);
@@ -2104,12 +2059,12 @@ address TemplateInterpreterGenerator::generate_trace_code(TosState state) {
 }
 
 void TemplateInterpreterGenerator::count_bytecode() {
-  __ mov(r10, (address) &BytecodeCounter::_counter_value);
+  __ mov(r10, BareAddress((address) &BytecodeCounter::_counter_value));
   __ atomic_add(noreg, 1, r10);
 }
 
 void TemplateInterpreterGenerator::histogram_bytecode(Template* t) {
-  __ mov(r10, (address) &BytecodeHistogram::_counters[t->bytecode()]);
+  __ mov(r10, BareAddress((address) &BytecodeHistogram::_counters[t->bytecode()]));
   __ atomic_addw(noreg, 1, r10);
 }
 
@@ -2119,7 +2074,7 @@ void TemplateInterpreterGenerator::histogram_bytecode_pair(Template* t) {
   //            (bytecode << log2_number_of_codes);
   Register index_addr = rscratch1;
   Register index = rscratch2;
-  __ mov(index_addr, (address) &BytecodePairHistogram::_index);
+  __ mov(index_addr, BareAddress((address) &BytecodePairHistogram::_index));
   __ ldrw(index, index_addr);
   __ mov(r10,
          ((int)t->bytecode()) << BytecodePairHistogram::log2_number_of_codes);
@@ -2130,7 +2085,7 @@ void TemplateInterpreterGenerator::histogram_bytecode_pair(Template* t) {
   // Bump bucket contents:
   //   _counters[_index] ++;
   Register counter_addr = rscratch1;
-  __ mov(r10, (address) &BytecodePairHistogram::_counters);
+  __ mov(r10, BareAddress((address) &BytecodePairHistogram::_counters));
   __ lea(counter_addr, Address(r10, index, Address::lsl(LogBytesPerInt)));
   __ atomic_addw(noreg, 1, counter_addr);
 }
@@ -2150,7 +2105,7 @@ void TemplateInterpreterGenerator::trace_bytecode(Template* t) {
 void TemplateInterpreterGenerator::stop_interpreter_at() {
   Label L;
   __ push(rscratch1);
-  __ mov(rscratch1, (address) &BytecodeCounter::_counter_value);
+  __ mov(rscratch1, BareAddress((address) &BytecodeCounter::_counter_value));
   __ ldr(rscratch1, Address(rscratch1));
   __ mov(rscratch2, StopInterpreterAt);
   __ cmp(rscratch1, rscratch2);

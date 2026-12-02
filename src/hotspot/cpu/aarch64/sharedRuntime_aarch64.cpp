@@ -1362,7 +1362,7 @@ static void gen_continuation_enter(MacroAssembler* masm,
 
       __ ldr(c_rarg1, Address(rfp, wordSize)); // return address
       __ authenticate_return_address(c_rarg1);
-      __ call_VM_leaf(CAST_FROM_FN_PTR(address, SharedRuntime::exception_handler_for_return_address), rthread, c_rarg1);
+      __ call_VM_leaf(SharedRuntime_exception_handler_for_return_address_id, rthread, c_rarg1);
 
       // see OptoRuntime::generate_exception_blob: r0 -- exception oop, r3 -- exception pc
 
@@ -1414,7 +1414,7 @@ static void gen_continuation_yield(MacroAssembler* masm,
 
     __ mov(c_rarg0, rthread);
     __ set_last_Java_frame(sp, rfp, the_pc, rscratch1);
-    __ call_VM_leaf(Continuation::freeze_entry(), 2);
+    __ call_VM_leaf(Continuation_freeze_entry_id, 2);
     __ reset_last_Java_frame(true);
 
     Label pinned;
@@ -1937,9 +1937,7 @@ nmethod* SharedRuntime::generate_native_wrapper(MacroAssembler* masm,
     // protect the args we've loaded
     save_args(masm, total_c_args, c_arg, out_regs);
     __ mov_metadata(c_rarg1, method());
-    __ call_VM_leaf(
-      CAST_FROM_FN_PTR(address, SharedRuntime::rc_trace_method_entry),
-      rthread, c_rarg1);
+    __ call_VM_leaf(SharedRuntime_rc_trace_method_entry_id, rthread, c_rarg1);
     restore_args(masm, total_c_args, c_arg, out_regs);
   }
 
@@ -2153,7 +2151,7 @@ nmethod* SharedRuntime::generate_native_wrapper(MacroAssembler* masm,
     // the freeze slow path to find this native wrapper frame (see recurse_freeze_native_frame())
     // and pin the vthread. Otherwise the fast path won't find it since we don't walk the stack.
     __ push_cont_fastpath();
-    __ call_VM_leaf(CAST_FROM_FN_PTR(address, SharedRuntime::complete_monitor_locking_C), 3);
+    __ call_VM_leaf(SharedRuntime_complete_monitor_locking_C_id, 3);
     __ pop_cont_fastpath();
     restore_args(masm, total_c_args, c_arg, out_regs);
 
@@ -2254,9 +2252,7 @@ nmethod* SharedRuntime::generate_native_wrapper(MacroAssembler* masm,
 
       save_args(masm, total_c_args, c_arg, out_regs);
       __ mov_metadata(c_rarg1, method());
-      __ call_VM_leaf(
-        CAST_FROM_FN_PTR(address, SharedRuntime::dtrace_method_entry),
-        rthread, c_rarg1);
+      __ call_VM_leaf(SharedRuntime_dtrace_method_entry_id, rthread, c_rarg1);
       restore_args(masm, total_c_args, c_arg, out_regs);
       __ b(dtrace_method_entry_done);
       __ block_comment("} dtrace entry");
@@ -2267,9 +2263,7 @@ nmethod* SharedRuntime::generate_native_wrapper(MacroAssembler* masm,
       __ bind(dtrace_method_exit);
       save_native_result(masm, ret_type, stack_slots);
       __ mov_metadata(c_rarg1, method());
-      __ call_VM_leaf(
-        CAST_FROM_FN_PTR(address, SharedRuntime::dtrace_method_exit),
-        rthread, c_rarg1);
+      __ call_VM_leaf(SharedRuntime_dtrace_method_exit_id, rthread, c_rarg1);
       restore_native_result(masm, ret_type, stack_slots);
       __ b(dtrace_method_exit_done);
       __ block_comment("} dtrace exit");
@@ -3315,7 +3309,7 @@ RuntimeStub* SharedRuntime::generate_jfr_write_checkpoint() {
   int frame_complete = __ pc() - start;
   address the_pc = __ pc();
   jfr_prologue(the_pc, masm, rthread);
-  __ call_VM_leaf(CAST_FROM_FN_PTR(address, JfrIntrinsicSupport::write_checkpoint), 1);
+  __ call_VM_leaf(JfrIntrinsicSupport_write_checkpoint_id, 1);
   jfr_epilogue(masm);
   __ resolve_global_jobject(r0, rscratch1, rscratch2);
   __ leave();
@@ -3362,7 +3356,7 @@ RuntimeStub* SharedRuntime::generate_jfr_return_lease() {
   int frame_complete = __ pc() - start;
   address the_pc = __ pc();
   jfr_prologue(the_pc, masm, rthread);
-  __ call_VM_leaf(CAST_FROM_FN_PTR(address, JfrIntrinsicSupport::return_lease), 1);
+  __ call_VM_leaf(JfrIntrinsicSupport_return_lease_id, 1);
   jfr_epilogue(masm);
 
   __ leave();

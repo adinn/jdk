@@ -3431,11 +3431,12 @@ encode %{
         __ mov_metadata(dst_reg, (Metadata*)con);
       } else {
         assert(rtype == relocInfo::none || rtype == relocInfo::external_word_type, "unexpected reloc type");
-        // load fake address constants using a normal move
+        // load fake address constants as 64 bit immediates
         if (! __ is_valid_AArch64_address(con) ||
             con < (address)(uintptr_t)os::vm_page_size() ||
             rtype == relocInfo::none) {
-          __ mov(dst_reg, con);
+          // __ mov_immediate64(dst_reg, (uint64_t)con);
+          __ mov(dst_reg, BareAddress(con));
         } else {
           // use shorter adrp/add sequence for external_word relocation
           uint64_t offset;

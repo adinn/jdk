@@ -88,11 +88,11 @@ void ShenandoahBarrierSetAssembler::arraycopy_prologue(MacroAssembler* masm, Dec
         __ pop(RegSet::of(c_rarg1), sp);
         __ pop(RegSet::of(c_rarg0), sp);
       }
-      address target = nullptr;
+      AddressId target;
       if (UseCompressedOops) {
-        target = CAST_FROM_FN_PTR(address, ShenandoahRuntime::arraycopy_barrier_narrow_oop);
+        target = ShenandoahRuntime_arraycopy_barrier_narrow_oop_id;
       } else {
-        target = CAST_FROM_FN_PTR(address, ShenandoahRuntime::arraycopy_barrier_oop);
+        target = ShenandoahRuntime_arraycopy_barrier_oop_id;
       }
       __ call_VM_leaf(target, 3);
       __ pop_call_clobbered_registers();
@@ -170,7 +170,7 @@ void ShenandoahBarrierSetAssembler::satb_barrier(MacroAssembler* masm,
     __ mov(c_rarg0, pre_val);
   }
   // Calling with super_call_VM_leaf with c_rarg0 bypasses interpreter checks and avoids any moves.
-  __ super_call_VM_leaf(CAST_FROM_FN_PTR(address, ShenandoahRuntime::write_barrier_pre), c_rarg0);
+  __ super_call_VM_leaf(ShenandoahRuntime_write_barrier_pre_id, c_rarg0);
   __ pop_call_clobbered_registers();
   __ leave();
 
@@ -219,15 +219,15 @@ void ShenandoahBarrierSetAssembler::load_reference_barrier(MacroAssembler* masm,
   if (is_strong) {
 #if INCLUDE_CDS
     if (AOTCodeCache::is_on_for_dump()) {
-      __ lea(rscratch2, ExternalAddress(AOTRuntimeConstants::cset_base_address()));
+      __ lea(rscratch2, ExternalAddress(AOTRuntimeConstants_cset_base_address_id));
       __ ldr(rscratch2, Address(rscratch2));
-      __ lea(rscratch1, ExternalAddress(AOTRuntimeConstants::grain_shift_address()));
+      __ lea(rscratch1, ExternalAddress(AOTRuntimeConstants_grain_shift_address_id));
       __ ldrw(rscratch1, Address(rscratch1));
       __ lsrv(rscratch1, r0, rscratch1);
     } else
 #endif
     {
-      __ mov(rscratch2, ShenandoahHeap::in_cset_fast_test_addr());
+      __ mov(rscratch2, BareAddress(ShenandoahHeap::in_cset_fast_test_addr()));
       __ lsr(rscratch1, r0, ShenandoahHeapRegion::region_size_bytes_shift_jint());
     }
     __ ldrb(rscratch2, Address(rscratch2, rscratch1));
@@ -237,23 +237,23 @@ void ShenandoahBarrierSetAssembler::load_reference_barrier(MacroAssembler* masm,
   // Slow-path call
   __ enter(/* strip_ret_addr = */ true);
   __ push_call_clobbered_registers();
-  address target = nullptr;
+  AddressId target;
   if (is_strong) {
     if (is_narrow) {
-      target = CAST_FROM_FN_PTR(address, ShenandoahRuntime::load_reference_barrier_strong_narrow);
+      target = ShenandoahRuntime_load_reference_barrier_strong_narrow_id;
     } else {
-      target = CAST_FROM_FN_PTR(address, ShenandoahRuntime::load_reference_barrier_strong);
+      target = ShenandoahRuntime_load_reference_barrier_strong_id;
     }
   } else if (is_weak) {
     if (is_narrow) {
-      target = CAST_FROM_FN_PTR(address, ShenandoahRuntime::load_reference_barrier_weak_narrow);
+      target = ShenandoahRuntime_load_reference_barrier_weak_narrow_id;
     } else {
-      target = CAST_FROM_FN_PTR(address, ShenandoahRuntime::load_reference_barrier_weak);
+      target = ShenandoahRuntime_load_reference_barrier_weak_id;
     }
   } else {
     assert(is_phantom, "only remaining strength");
     assert(!is_narrow, "phantom access cannot be narrow");
-    target = CAST_FROM_FN_PTR(address, ShenandoahRuntime::load_reference_barrier_phantom);
+    target = ShenandoahRuntime_load_reference_barrier_phantom_id;
   }
   // Calling with super_call_VM_leaf with c_rarg0/1 bypasses interpreter checks and avoids any moves.
   __ super_call_VM_leaf(target, c_rarg0, c_rarg1);
@@ -432,10 +432,10 @@ void ShenandoahBarrierSetAssembler::check_oop(MacroAssembler* masm, Register obj
   // Check if the oop is in the right area of memory
 #if INCLUDE_CDS
   if (AOTCodeCache::is_on_for_dump()) {
-    __ lea(tmp2, ExternalAddress(AOTRuntimeConstants::verify_oop_mask_address()));
+    __ lea(tmp2, ExternalAddress(AOTRuntimeConstants_verify_oop_mask_address_id));
     __ ldr(tmp2, Address(tmp2));
     __ andr(tmp1, obj, tmp2);
-    __ lea(tmp2, ExternalAddress(AOTRuntimeConstants::verify_oop_bits_address()));
+    __ lea(tmp2, ExternalAddress(AOTRuntimeConstants_verify_oop_bits_address_id));
     __ ldr(tmp2, Address(tmp2));
   } else
 #endif
@@ -962,7 +962,7 @@ void ShenandoahBarrierStubC2::lrb(MacroAssembler& masm) {
   // Cset-check. Fall-through to slow if in collection set.
   bool is_aot = AOTCodeCache::is_on_for_dump();
   if (!is_aot) {
-    __ mov(_tmp1, ShenandoahHeap::in_cset_fast_test_addr());
+    __ mov(_tmp1, BareAddress(ShenandoahHeap::in_cset_fast_test_addr()));
     if (_narrow) {
       __ decode_heap_oop_not_null(_tmp2, _obj);
       __ add(_tmp1, _tmp1, _tmp2, Assembler::LSR, ShenandoahHeapRegion::region_size_bytes_shift_jint());
@@ -976,10 +976,10 @@ void ShenandoahBarrierStubC2::lrb(MacroAssembler& masm) {
     } else {
       __ mov(_tmp1, _obj);
     }
-    __ lea(_tmp2, ExternalAddress(AOTRuntimeConstants::grain_shift_address()));
+    __ lea(_tmp2, ExternalAddress(AOTRuntimeConstants_grain_shift_address_id));
     __ ldrw(_tmp2, Address(_tmp2));
     __ lsrv(_tmp2, _tmp1, _tmp2);
-    __ lea(_tmp1, ExternalAddress(AOTRuntimeConstants::cset_base_address()));
+    __ lea(_tmp1, ExternalAddress(AOTRuntimeConstants_cset_base_address_id));
     __ ldr(_tmp1, Address(_tmp1));
     __ add(_tmp1, _tmp1, _tmp2);
   }

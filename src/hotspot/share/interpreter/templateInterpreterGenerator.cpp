@@ -149,14 +149,15 @@ void TemplateInterpreterGenerator::generate_all() {
 
 
   { CodeletMark cm(_masm, "safepoint entry points");
+    AddressId id = InterpreterRuntime_at_safepoint_id;
     Interpreter::_safept_entry =
       EntryPoint(
-                 generate_safept_entry_for(atos, CAST_FROM_FN_PTR(address, InterpreterRuntime::at_safepoint)),
-                 generate_safept_entry_for(itos, CAST_FROM_FN_PTR(address, InterpreterRuntime::at_safepoint)),
-                 generate_safept_entry_for(ltos, CAST_FROM_FN_PTR(address, InterpreterRuntime::at_safepoint)),
-                 generate_safept_entry_for(ftos, CAST_FROM_FN_PTR(address, InterpreterRuntime::at_safepoint)),
-                 generate_safept_entry_for(dtos, CAST_FROM_FN_PTR(address, InterpreterRuntime::at_safepoint)),
-                 generate_safept_entry_for(vtos, CAST_FROM_FN_PTR(address, InterpreterRuntime::at_safepoint))
+                 generate_safept_entry_for(atos, id),
+                 generate_safept_entry_for(itos, id),
+                 generate_safept_entry_for(ltos, id),
+                 generate_safept_entry_for(ftos, id),
+                 generate_safept_entry_for(dtos, id),
+                 generate_safept_entry_for(vtos, id)
                  );
   }
 

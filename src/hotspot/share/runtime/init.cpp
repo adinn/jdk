@@ -66,6 +66,7 @@ void compilationPolicy_init();
 void codeCache_init();
 void VM_Version_init();
 void icache_init2();
+void init_addresses();          // must precede all blob/stub generation
 void initialize_stub_info();    // must precede all blob/stub generation
 void preuniverse_stubs_init();
 
@@ -135,6 +136,8 @@ jint init_globals() {
   VM_Version_init();              // depends on codeCache_init for emitting code
   VMRegImpl::set_regName();       // need this before generate_stubs (for printing oop maps).
   icache_init2();                 // depends on VM_Version for choosing the mechanism
+  // ensure we know about all external addresses
+  init_addresses();
   // ensure we know about all blobs, stubs and entries
   initialize_stub_info();
   // initialize stubs needed before we can init the universe

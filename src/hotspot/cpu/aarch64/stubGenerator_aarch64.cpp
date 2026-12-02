@@ -727,8 +727,7 @@ class StubGenerator: public StubCodeGenerator {
     // returned by this call.
     __ mov(r19, lr);
     BLOCK_COMMENT("call exception_handler_for_return_address");
-    __ call_VM_leaf(CAST_FROM_FN_PTR(address,
-                         SharedRuntime::exception_handler_for_return_address),
+    __ call_VM_leaf(SharedRuntime_exception_handler_for_return_address_id,
                     rthread, c_rarg1);
 
     // we should not really care that lr is no longer the callee
@@ -10935,9 +10934,7 @@ class StubGenerator: public StubCodeGenerator {
     __ push_call_clobbered_registers();
 
     __ mov(c_rarg0, rscratch2);
-    __ call_VM_leaf
-         (CAST_FROM_FN_PTR
-          (address, BarrierSetNMethod::nmethod_stub_entry_barrier), 1);
+    __ call_VM_leaf(BarrierSetNMethod_nmethod_stub_entry_barrier_id, 1);
 
     __ reset_last_Java_frame(true);
 
@@ -12583,7 +12580,7 @@ class StubGenerator: public StubCodeGenerator {
     }
 
     __ movw(c_rarg1, (return_barrier ? 1 : 0));
-    __ call_VM_leaf(CAST_FROM_FN_PTR(address, Continuation::prepare_thaw), rthread, c_rarg1);
+    __ call_VM_leaf(Continuation_prepare_thaw_id, rthread, c_rarg1);
     __ mov(rscratch2, r0); // r0 contains the size of the frames to thaw, 0 if overflow or no more frames
 
     if (return_barrier) {
@@ -12613,7 +12610,7 @@ class StubGenerator: public StubCodeGenerator {
     // If we want, we can templatize thaw by kind, and have three different entries
     __ movw(c_rarg1, (uint32_t)kind);
 
-    __ call_VM_leaf(Continuation::thaw_entry(), rthread, c_rarg1);
+    __ call_VM_leaf(Continuation_thaw_entry_id, rthread, c_rarg1);
     __ mov(rscratch2, r0); // r0 is the sp of the yielding frame
 
     if (return_barrier) {
@@ -12634,7 +12631,7 @@ class StubGenerator: public StubCodeGenerator {
       // save return value containing the exception oop in callee-saved R19
       __ mov(r19, r0);
 
-      __ call_VM_leaf(CAST_FROM_FN_PTR(address, SharedRuntime::exception_handler_for_return_address), rthread, c_rarg1);
+      __ call_VM_leaf(SharedRuntime_exception_handler_for_return_address_id, rthread, c_rarg1);
 
       // see OptoRuntime::generate_exception_blob: r0 -- exception oop, r3 -- exception pc
 

@@ -432,7 +432,7 @@ int LIR_Assembler::emit_unwind_handler() {
   if (compilation()->env()->dtrace_method_probes()) {
     __ mov(c_rarg0, rthread);
     __ mov_metadata(c_rarg1, method()->constant_encoding());
-    __ call_VM_leaf(CAST_FROM_FN_PTR(address, SharedRuntime::dtrace_method_exit), c_rarg0, c_rarg1);
+    __ call_VM_leaf(SharedRuntime_dtrace_method_exit_id, c_rarg0, c_rarg1);
   }
 
   if (method()->is_synchronized() || compilation()->env()->dtrace_method_probes()) {
@@ -2703,13 +2703,19 @@ void LIR_Assembler::emit_arraycopy(LIR_OpArrayCopy* op) {
   bool disjoint = (flags & LIR_OpArrayCopy::overlapping) == 0;
   bool aligned = (flags & LIR_OpArrayCopy::unaligned) == 0;
   const char *name;
+  // TODO: this is going to need to return an EntryId not an address.
+   // If we want ports to be able to call out either to a generated
+   // stub or a foreign method then we will need to allow
+   // StubRoutines::select_arraycopy_function somehow to return either
+   // an EntryId or an AddressId.
   address entry = StubRoutines::select_arraycopy_function(basic_type, aligned, disjoint, name, false);
 
  CodeBlob *cb = CodeCache::find_blob(entry);
  if (cb) {
    __ far_call(RuntimeAddress(entry));
  } else {
-   __ call_VM_leaf(entry, 3);
+   ShouldNotReachHere();
+   // __ call_VM_leaf(entry, 3);
  }
 
   if (stub != nullptr) {

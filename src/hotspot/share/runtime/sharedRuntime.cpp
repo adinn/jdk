@@ -1099,7 +1099,7 @@ jlong SharedRuntime::get_java_tid(JavaThread* thread) {
  * it gets turned into a tail-call on sparc, which runs into dtrace bug
  * 6254741.  Once that is fixed we can remove the dummy return value.
  */
-int SharedRuntime::dtrace_object_alloc(oopDesc* o) {
+int SharedRuntime::dtrace_object_alloc_oop(oopDesc* o) {
   return dtrace_object_alloc(JavaThread::current(), o, o->size());
 }
 

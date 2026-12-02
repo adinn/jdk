@@ -35,6 +35,7 @@ class oopDesc;
 class JavaThread;
 
 class G1BarrierSetRuntime: public AllStatic {
+  friend class AddressDeclarations;
 private:
   static void clone(oopDesc* src, oopDesc* dst, size_t size);
 public:

@@ -214,7 +214,7 @@ Register ZLoadBarrierStubC2::ref() const {
   return _ref;
 }
 
-address ZLoadBarrierStubC2::slow_path() const {
+AddressId ZLoadBarrierStubC2::slow_path() const {
   const uint8_t barrier_data = _node->barrier_data();
   DecoratorSet decorators = DECORATORS_NONE;
   if (barrier_data & ZBarrierStrong) {

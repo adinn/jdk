@@ -418,7 +418,6 @@ void AOTCodeCache::init2() {
   AOTCodeAddressTable* table = opened_cache->_table;
   assert(table != nullptr, "should be initialized already");
   table->init_extrs();
-
   // Now cache and address table are ready for AOT code generation
   _cache = opened_cache;
 
@@ -4540,7 +4539,7 @@ void AOTCodeAddressTable::init_extrs() {
 #ifdef COMPILER1
   {
     // Required by C1 blobs
-    ADD_EXTERNAL_ADDRESS(static_cast<int (*)(oopDesc*)>(SharedRuntime::dtrace_object_alloc));
+    ADD_EXTERNAL_ADDRESS(SharedRuntime::dtrace_object_alloc_oop);
     ADD_EXTERNAL_ADDRESS(SharedRuntime::register_finalizer);
     ADD_EXTERNAL_ADDRESS(Runtime1::is_instance_of);
     ADD_EXTERNAL_ADDRESS(Runtime1::exception_handler_for_pc);
@@ -5130,6 +5129,10 @@ void AOTRuntimeConstants::initialize_from_runtime() {
   _aot_runtime_constants._cset_base = cset_base;
   _aot_runtime_constants._verify_oop_mask = Universe::verify_oop_mask();
   _aot_runtime_constants._verify_oop_bits = Universe::verify_oop_bits();
+  // if we expect card table base lookups then publish the address
+  if (UseSerialGC || UseParallelGC) {
+    AddressDeclarations::add_computed(AOTRuntimeConstants_card_table_base_address_id, card_table_base);
+  }
 }
 
 address AOTRuntimeConstants::_field_addresses_list[] = {

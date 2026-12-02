@@ -32,6 +32,7 @@
 #include "metaprogramming/enableIf.hpp"
 #include "oops/compressedOops.hpp"
 #include "oops/compressedKlass.hpp"
+#include "runtime/addressDeclarations.hpp"
 #include "runtime/atomicAccess.hpp"
 #include "runtime/vm_version.hpp"
 #include "utilities/globalDefinitions.hpp"
@@ -52,6 +53,7 @@ struct GtestFriendToMacroAssembler;
 
 class MacroAssembler: public Assembler {
   friend class LIR_Assembler;
+  friend class Address;
   friend struct GtestFriendToMacroAssembler;
 
  public:
@@ -66,13 +68,13 @@ class MacroAssembler: public Assembler {
   // may customize this version by overriding it for its purposes (e.g., to save/restore
   // additional registers when doing a VM call).
   virtual void call_VM_leaf_base(
-    address entry_point,               // the entry point
+    AddressId entry_point,               // the entry point
     int     number_of_arguments,        // the number of arguments to pop after the call
     Label *retaddr = nullptr
   );
 
   virtual void call_VM_leaf_base(
-    address entry_point,               // the entry point
+    AddressId entry_point,               // the entry point
     int     number_of_arguments,        // the number of arguments to pop after the call
     Label &retaddr) {
     call_VM_leaf_base(entry_point, number_of_arguments, &retaddr);
@@ -91,12 +93,12 @@ class MacroAssembler: public Assembler {
     Register java_thread,              // the thread if computed before     ; use noreg otherwise
     Register last_java_sp,             // to set up last_Java_frame in stubs; use noreg otherwise
     Label*   return_pc,                // to set up last_Java_frame; use nullptr otherwise
-    address  entry_point,              // the entry point
+    AddressId  entry_point,              // the entry point
     int      number_of_arguments,      // the number of arguments (w/o thread) to pop after the call
     bool     check_exceptions          // whether to check for pending exceptions after return
   );
 
-  void call_VM_helper(Register oop_result, address entry_point, int number_of_arguments, bool check_exceptions = true);
+  void call_VM_helper(Register oop_result, AddressId entry_point, int number_of_arguments, bool check_exceptions = true);
 
  private:
 
@@ -571,9 +573,11 @@ public:
 
   // now mov instructions for loading absolute addresses and 32 or
   // 64 bit integers
-
+private:
   inline void mov(Register dst, address addr)             { mov_immediate64(dst, (uint64_t)addr); }
 
+public:
+  inline void mov(Register dst, BareAddress addr) { mov_immediate64(dst, (uint64_t)addr.target()); }
   template<typename T, ENABLE_IF(std::is_integral<T>::value)>
   inline void mov(Register dst, T o)                      { mov_immediate64(dst, (uint64_t)o); }
 
@@ -586,8 +590,13 @@ public:
       mov(dst, src.as_constant());
   }
 
+private:
   void movptr(Register r, uintptr_t imm64);
 
+public:
+  void movptr(Register r, BarePointer ptr) { movptr(r, (uintptr_t)ptr.target()); }
+
+public:
   void mov(FloatRegister Vd, SIMD_Arrangement T, uint64_t imm64);
 
   void mov(FloatRegister Vd, SIMD_Arrangement T, FloatRegister Vn) {
@@ -865,40 +874,40 @@ public:
 
 
   void call_VM(Register oop_result,
-               address entry_point,
+               AddressId entry_point,
                bool check_exceptions = true);
   void call_VM(Register oop_result,
-               address entry_point,
+               AddressId entry_point,
                Register arg_1,
                bool check_exceptions = true);
   void call_VM(Register oop_result,
-               address entry_point,
+               AddressId entry_point,
                Register arg_1, Register arg_2,
                bool check_exceptions = true);
   void call_VM(Register oop_result,
-               address entry_point,
+               AddressId entry_point,
                Register arg_1, Register arg_2, Register arg_3,
                bool check_exceptions = true);
 
   // Overloadings with last_Java_sp
   void call_VM(Register oop_result,
                Register last_java_sp,
-               address entry_point,
+               AddressId entry_point,
                int number_of_arguments = 0,
                bool check_exceptions = true);
   void call_VM(Register oop_result,
                Register last_java_sp,
-               address entry_point,
+               AddressId entry_point,
                Register arg_1, bool
                check_exceptions = true);
   void call_VM(Register oop_result,
                Register last_java_sp,
-               address entry_point,
+               AddressId entry_point,
                Register arg_1, Register arg_2,
                bool check_exceptions = true);
   void call_VM(Register oop_result,
                Register last_java_sp,
-               address entry_point,
+               AddressId entry_point,
                Register arg_1, Register arg_2, Register arg_3,
                bool check_exceptions = true);
 
@@ -907,28 +916,28 @@ public:
 
   // These always tightly bind to MacroAssembler::call_VM_base
   // bypassing the virtual implementation
-  void super_call_VM(Register oop_result, Register last_java_sp, address entry_point, int number_of_arguments = 0, bool check_exceptions = true);
-  void super_call_VM(Register oop_result, Register last_java_sp, address entry_point, Register arg_1, bool check_exceptions = true);
-  void super_call_VM(Register oop_result, Register last_java_sp, address entry_point, Register arg_1, Register arg_2, bool check_exceptions = true);
-  void super_call_VM(Register oop_result, Register last_java_sp, address entry_point, Register arg_1, Register arg_2, Register arg_3, bool check_exceptions = true);
-  void super_call_VM(Register oop_result, Register last_java_sp, address entry_point, Register arg_1, Register arg_2, Register arg_3, Register arg_4, bool check_exceptions = true);
+  void super_call_VM(Register oop_result, Register last_java_sp, AddressId entry_point, int number_of_arguments = 0, bool check_exceptions = true);
+  void super_call_VM(Register oop_result, Register last_java_sp, AddressId entry_point, Register arg_1, bool check_exceptions = true);
+  void super_call_VM(Register oop_result, Register last_java_sp, AddressId entry_point, Register arg_1, Register arg_2, bool check_exceptions = true);
+  void super_call_VM(Register oop_result, Register last_java_sp, AddressId entry_point, Register arg_1, Register arg_2, Register arg_3, bool check_exceptions = true);
+  void super_call_VM(Register oop_result, Register last_java_sp, AddressId entry_point, Register arg_1, Register arg_2, Register arg_3, Register arg_4, bool check_exceptions = true);
 
-  void call_VM_leaf(address entry_point,
+  void call_VM_leaf(AddressId entry_point,
                     int number_of_arguments = 0);
-  void call_VM_leaf(address entry_point,
+  void call_VM_leaf(AddressId entry_point,
                     Register arg_1);
-  void call_VM_leaf(address entry_point,
+  void call_VM_leaf(AddressId entry_point,
                     Register arg_1, Register arg_2);
-  void call_VM_leaf(address entry_point,
+  void call_VM_leaf(AddressId entry_point,
                     Register arg_1, Register arg_2, Register arg_3);
 
   // These always tightly bind to MacroAssembler::call_VM_leaf_base
   // bypassing the virtual implementation
-  void super_call_VM_leaf(address entry_point);
-  void super_call_VM_leaf(address entry_point, Register arg_1);
-  void super_call_VM_leaf(address entry_point, Register arg_1, Register arg_2);
-  void super_call_VM_leaf(address entry_point, Register arg_1, Register arg_2, Register arg_3);
-  void super_call_VM_leaf(address entry_point, Register arg_1, Register arg_2, Register arg_3, Register arg_4);
+  void super_call_VM_leaf(AddressId entry_point);
+  void super_call_VM_leaf(AddressId entry_point, Register arg_1);
+  void super_call_VM_leaf(AddressId entry_point, Register arg_1, Register arg_2);
+  void super_call_VM_leaf(AddressId entry_point, Register arg_1, Register arg_2, Register arg_3);
+  void super_call_VM_leaf(AddressId entry_point, Register arg_1, Register arg_2, Register arg_3, Register arg_4);
 
   // last Java Frame (fills frame anchor)
   void set_last_Java_frame(Register last_java_sp,

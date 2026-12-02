@@ -25,6 +25,7 @@
 #include "logging/log.hpp"
 #include "memory/metaspace.hpp"
 #include "oops/compressedKlass.inline.hpp"
+#include "runtime/addressDeclarations.hpp"
 #include "runtime/globals.hpp"
 #include "runtime/java.hpp"
 #include "runtime/os.hpp"
@@ -293,6 +294,9 @@ void CompressedKlassPointers::initialize(address addr, size_t len) {
   calc_lowest_highest_narrow_klass_id();
 
   initialize_pd();
+
+  // publish base address
+  AddressDeclarations::add_computed(CompressedKlassPointers_base_addr_id, base_addr());
 
   DEBUG_ONLY(sanity_check_after_initialization();)
 }

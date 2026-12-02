@@ -74,7 +74,7 @@ JRT_LEAF(void, ZBarrierSetRuntime::clone(oopDesc* src, oopDesc* dst, size_t size
   HeapAccess<>::clone(src, dst, size);
 JRT_END
 
-address ZBarrierSetRuntime::load_barrier_on_oop_field_preloaded_addr(DecoratorSet decorators) {
+AddressId ZBarrierSetRuntime::load_barrier_on_oop_field_preloaded_addr(DecoratorSet decorators) {
   if (decorators & AS_NO_KEEPALIVE) {
     if (decorators & ON_PHANTOM_OOP_REF) {
       return no_keepalive_load_barrier_on_phantom_oop_field_preloaded_addr();
@@ -97,48 +97,48 @@ address ZBarrierSetRuntime::load_barrier_on_oop_field_preloaded_addr(DecoratorSe
   }
 }
 
-address ZBarrierSetRuntime::load_barrier_on_oop_field_preloaded_addr() {
-  return reinterpret_cast<address>(load_barrier_on_oop_field_preloaded);
+AddressId ZBarrierSetRuntime::load_barrier_on_oop_field_preloaded_addr() {
+  return ZBarrierSetRuntime_load_barrier_on_oop_field_preloaded_id;
 }
 
-address ZBarrierSetRuntime::load_barrier_on_oop_field_preloaded_store_good_addr() {
-  return reinterpret_cast<address>(load_barrier_on_oop_field_preloaded_store_good);
+AddressId ZBarrierSetRuntime::load_barrier_on_oop_field_preloaded_store_good_addr() {
+  return ZBarrierSetRuntime_load_barrier_on_oop_field_preloaded_store_good_id;
 }
 
-address ZBarrierSetRuntime::load_barrier_on_weak_oop_field_preloaded_addr() {
-  return reinterpret_cast<address>(load_barrier_on_weak_oop_field_preloaded);
+AddressId ZBarrierSetRuntime::load_barrier_on_weak_oop_field_preloaded_addr() {
+  return ZBarrierSetRuntime_load_barrier_on_weak_oop_field_preloaded_id;
 }
 
-address ZBarrierSetRuntime::load_barrier_on_phantom_oop_field_preloaded_addr() {
-  return reinterpret_cast<address>(load_barrier_on_phantom_oop_field_preloaded);
+AddressId ZBarrierSetRuntime::load_barrier_on_phantom_oop_field_preloaded_addr() {
+  return ZBarrierSetRuntime_load_barrier_on_phantom_oop_field_preloaded_id;
 }
 
-address ZBarrierSetRuntime::no_keepalive_load_barrier_on_weak_oop_field_preloaded_addr() {
-  return reinterpret_cast<address>(no_keepalive_load_barrier_on_weak_oop_field_preloaded);
+AddressId ZBarrierSetRuntime::no_keepalive_load_barrier_on_weak_oop_field_preloaded_addr() {
+  return ZBarrierSetRuntime_no_keepalive_load_barrier_on_weak_oop_field_preloaded_id;
 }
 
-address ZBarrierSetRuntime::no_keepalive_load_barrier_on_phantom_oop_field_preloaded_addr() {
-  return reinterpret_cast<address>(no_keepalive_load_barrier_on_phantom_oop_field_preloaded);
+AddressId ZBarrierSetRuntime::no_keepalive_load_barrier_on_phantom_oop_field_preloaded_addr() {
+  return ZBarrierSetRuntime_no_keepalive_load_barrier_on_phantom_oop_field_preloaded_id;
 }
 
-address ZBarrierSetRuntime::store_barrier_on_oop_field_with_healing_addr() {
-  return reinterpret_cast<address>(store_barrier_on_oop_field_with_healing);
+AddressId ZBarrierSetRuntime::store_barrier_on_oop_field_with_healing_addr() {
+  return ZBarrierSetRuntime_store_barrier_on_oop_field_with_healing_id;
 }
 
-address ZBarrierSetRuntime::store_barrier_on_oop_field_without_healing_addr() {
-  return reinterpret_cast<address>(store_barrier_on_oop_field_without_healing);
+AddressId ZBarrierSetRuntime::store_barrier_on_oop_field_without_healing_addr() {
+  return ZBarrierSetRuntime_store_barrier_on_oop_field_without_healing_id;
 }
 
-address ZBarrierSetRuntime::no_keepalive_store_barrier_on_oop_field_without_healing_addr() {
-  return reinterpret_cast<address>(no_keepalive_store_barrier_on_oop_field_without_healing);
+AddressId ZBarrierSetRuntime::no_keepalive_store_barrier_on_oop_field_without_healing_addr() {
+  return ZBarrierSetRuntime_no_keepalive_store_barrier_on_oop_field_without_healing_id;
 }
 
-address ZBarrierSetRuntime::store_barrier_on_native_oop_field_without_healing_addr() {
-  return reinterpret_cast<address>(store_barrier_on_native_oop_field_without_healing);
+AddressId ZBarrierSetRuntime::store_barrier_on_native_oop_field_without_healing_addr() {
+  return ZBarrierSetRuntime_store_barrier_on_native_oop_field_without_healing_id;
 }
 
-address ZBarrierSetRuntime::load_barrier_on_oop_array_addr() {
-  return reinterpret_cast<address>(load_barrier_on_oop_array);
+AddressId ZBarrierSetRuntime::load_barrier_on_oop_array_addr() {
+  return ZBarrierSetRuntime_load_barrier_on_oop_array_id;
 }
 
 address ZBarrierSetRuntime::clone_addr() {

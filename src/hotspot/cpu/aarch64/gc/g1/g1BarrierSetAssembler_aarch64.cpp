@@ -77,9 +77,9 @@ void G1BarrierSetAssembler::gen_write_ref_array_pre_barrier(MacroAssembler* masm
       __ mov(c_rarg1, count);
     }
     if (UseCompressedOops) {
-      __ call_VM_leaf(CAST_FROM_FN_PTR(address, G1BarrierSetRuntime::write_ref_array_pre_narrow_oop_entry), 2);
+      __ call_VM_leaf(G1BarrierSetRuntime_write_ref_array_pre_narrow_oop_entry_id, 2);
     } else {
-      __ call_VM_leaf(CAST_FROM_FN_PTR(address, G1BarrierSetRuntime::write_ref_array_pre_oop_entry), 2);
+      __ call_VM_leaf(G1BarrierSetRuntime_write_ref_array_pre_oop_entry_id, 2);
     }
     __ pop(saved_regs, sp);
 
@@ -223,9 +223,9 @@ void G1BarrierSetAssembler::g1_write_barrier_pre(MacroAssembler* masm,
 
   if (expand_call) {
     assert(pre_val != c_rarg1, "smashed arg");
-    __ super_call_VM_leaf(CAST_FROM_FN_PTR(address, G1BarrierSetRuntime::write_ref_field_pre_entry), pre_val, thread);
+    __ super_call_VM_leaf(G1BarrierSetRuntime_write_ref_field_pre_entry_id, pre_val, thread);
   } else {
-    __ call_VM_leaf(CAST_FROM_FN_PTR(address, G1BarrierSetRuntime::write_ref_field_pre_entry), pre_val, thread);
+    __ call_VM_leaf(G1BarrierSetRuntime_write_ref_field_pre_entry_id, pre_val, thread);
   }
 
   __ pop_call_clobbered_registers();
@@ -251,9 +251,8 @@ static void generate_post_barrier(MacroAssembler* masm,
   // runtime constants area in the code cache otherwise we can compile
   // it as an immediate operand
   if (AOTCodeCache::is_on_for_dump()) {
-    address grain_shift_address = (address)AOTRuntimeConstants::grain_shift_address();
     __ eor(tmp1, store_addr, new_val);
-    __ lea(tmp2, ExternalAddress(grain_shift_address));
+    __ lea(tmp2, ExternalAddress(AOTRuntimeConstants_grain_shift_address_id));
     __ ldrb(tmp2, tmp2);
     __ lsrv(tmp1, tmp1, tmp2);
     __ cbz(tmp1, done);
@@ -524,7 +523,7 @@ void G1BarrierSetAssembler::generate_c1_pre_barrier_runtime_stub(StubAssembler* 
   __ bind(runtime);
   __ push_call_clobbered_registers();
   __ load_parameter(0, pre_val);
-  __ call_VM_leaf(CAST_FROM_FN_PTR(address, G1BarrierSetRuntime::write_ref_field_pre_entry), pre_val, thread);
+  __ call_VM_leaf(G1BarrierSetRuntime_write_ref_field_pre_entry_id, pre_val, thread);
   __ pop_call_clobbered_registers();
   __ bind(done);
 

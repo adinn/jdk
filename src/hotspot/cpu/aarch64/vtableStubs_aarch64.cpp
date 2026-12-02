@@ -96,7 +96,7 @@ VtableStub* VtableStubs::create_vtable_stub(int vtable_index, bool caller_is_c1)
     __ enter();
     __ mov(r2, vtable_index);
 
-    __ call_VM(noreg, CAST_FROM_FN_PTR(address, bad_compiled_vtable_index), j_rarg0, r2);
+    __ call_VM(noreg, _bad_compiled_vtable_index_id, j_rarg0, r2);
     const ptrdiff_t estimate = 256;
     const ptrdiff_t codesize = __ pc() - start_pc;
     slop_delta  = estimate - codesize;  // call_VM varies in length, depending on data

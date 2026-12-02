@@ -523,7 +523,7 @@ void Runtime1::generate_unwind_exception(StubAssembler *sasm) {
     __ mov(rscratch1, exception_oop);
     __ enter();
     save_live_registers(sasm);
-    __ call_VM_leaf(CAST_FROM_FN_PTR(address, check_abort_on_vm_exception), rscratch1);
+    __ call_VM_leaf(Runtime1_check_abort_on_vm_exception_id, rscratch1);
     restore_live_registers(sasm);
     __ leave();
   }
@@ -554,7 +554,7 @@ void Runtime1::generate_unwind_exception(StubAssembler *sasm) {
   __ stp(lr, exception_oop, Address(__ pre(sp, -2 * wordSize)));
 
   // search the exception handler address of the caller (using the return address)
-  __ call_VM_leaf(CAST_FROM_FN_PTR(address, SharedRuntime::exception_handler_for_return_address), rthread, r3);
+  __ call_VM_leaf(SharedRuntime_exception_handler_for_return_address_id, rthread, r3);
   // r0: exception handler address of the caller
 
   // Only R0 is valid at this time; all other registers have been
@@ -1223,7 +1223,7 @@ OopMapSet* Runtime1::generate_code_for(StubId id, StubAssembler* sasm) {
         StubFrame f(sasm, "dtrace_object_alloc", dont_gc_arguments);
         save_live_registers(sasm);
 
-        __ call_VM_leaf(CAST_FROM_FN_PTR(address, static_cast<int (*)(oopDesc*)>(SharedRuntime::dtrace_object_alloc)), c_rarg0);
+        __ call_VM_leaf(SharedRuntime_dtrace_object_alloc_oop_id, c_rarg0);
 
         restore_live_registers(sasm);
       }

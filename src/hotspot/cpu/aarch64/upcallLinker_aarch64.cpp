@@ -221,7 +221,8 @@ address UpcallLinker::make_upcall_stub(jobject receiver, Symbol* signature,
 
   __ block_comment("{ on_entry");
   __ lea(c_rarg0, Address(sp, frame_data_offset));
-  __ movptr(rscratch1, CAST_FROM_FN_PTR(uint64_t, UpcallLinker::on_entry));
+  //__ movptr(rscratch1, CAST_FROM_FN_PTR(uint64_t, UpcallLinker::on_entry));
+  __ movptr(rscratch1, BarePointer(CAST_FROM_FN_PTR(uint64_t, UpcallLinker::on_entry)));
   __ blr(rscratch1);
   __ mov(rthread, r0);
   __ reinit_heapbase();
@@ -237,7 +238,7 @@ address UpcallLinker::make_upcall_stub(jobject receiver, Symbol* signature,
   __ block_comment("} argument shuffle");
 
   __ block_comment("{ load target ");
-  __ movptr(j_rarg0, (intptr_t)receiver);
+  __ movptr(j_rarg0, BarePointer((intptr_t)receiver));
   __ far_call(RuntimeAddress(StubRoutines::upcall_stub_load_target()), rscratch1); // puts target Method* in rmethod
   __ block_comment("} load target ");
 
@@ -297,7 +298,7 @@ address UpcallLinker::make_upcall_stub(jobject receiver, Symbol* signature,
   __ block_comment("{ on_exit");
   __ lea(c_rarg0, Address(sp, frame_data_offset));
   // stack already aligned
-  __ movptr(rscratch1, CAST_FROM_FN_PTR(uint64_t, UpcallLinker::on_exit));
+  __ movptr(rscratch1, BarePointer(CAST_FROM_FN_PTR(uint64_t, UpcallLinker::on_exit)));
   __ blr(rscratch1);
   __ block_comment("} on_exit");
 

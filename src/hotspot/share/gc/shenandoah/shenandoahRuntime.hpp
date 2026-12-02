@@ -32,6 +32,7 @@ class JavaThread;
 class oopDesc;
 
 class ShenandoahRuntime : public AllStatic {
+  friend class AddressDeclarations;
 public:
   static void arraycopy_barrier_oop(oop* src, oop* dst, size_t length);
   static void arraycopy_barrier_narrow_oop(narrowOop* src, narrowOop* dst, size_t length);

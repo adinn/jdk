@@ -26,6 +26,7 @@
 #define SHARE_OOPS_COMPRESSEDKLASS_HPP
 
 #include "memory/allStatic.hpp"
+#include "runtime/addressDeclarations.hpp"
 #include "utilities/align.hpp"
 #include "utilities/globalDefinitions.hpp"
 

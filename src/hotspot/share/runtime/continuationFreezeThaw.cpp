@@ -3426,4 +3426,8 @@ private:
 
 void Continuation::init() {
   ConfigResolve::resolve();
+    // publish computed addresses
+  AddressDeclarations::add_computed(Continuation_freeze_entry_id, freeze_entry());
+  AddressDeclarations::add_computed(Continuation_freeze_preempt_entry_id, freeze_preempt_entry());
+  AddressDeclarations::add_computed(Continuation_thaw_entry_id, thaw_entry());
 }

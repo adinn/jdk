@@ -112,16 +112,16 @@ class TemplateTable: AllStatic {
   }
 
   // C calls
-  static void call_VM(Register oop_result, address entry_point);
-  static void call_VM(Register oop_result, address entry_point, Register arg_1);
-  static void call_VM(Register oop_result, address entry_point, Register arg_1, Register arg_2);
-  static void call_VM(Register oop_result, address entry_point, Register arg_1, Register arg_2, Register arg_3);
+  static void call_VM(Register oop_result, AddressId entry_point);
+  static void call_VM(Register oop_result, AddressId entry_point, Register arg_1);
+  static void call_VM(Register oop_result, AddressId entry_point, Register arg_1, Register arg_2);
+  static void call_VM(Register oop_result, AddressId entry_point, Register arg_1, Register arg_2, Register arg_3);
 
   // these overloadings are not presently used on SPARC:
-  static void call_VM(Register oop_result, Register last_java_sp, address entry_point);
-  static void call_VM(Register oop_result, Register last_java_sp, address entry_point, Register arg_1);
-  static void call_VM(Register oop_result, Register last_java_sp, address entry_point, Register arg_1, Register arg_2);
-  static void call_VM(Register oop_result, Register last_java_sp, address entry_point, Register arg_1, Register arg_2, Register arg_3);
+  static void call_VM(Register oop_result, Register last_java_sp, AddressId entry_point);
+  static void call_VM(Register oop_result, Register last_java_sp, AddressId entry_point, Register arg_1);
+  static void call_VM(Register oop_result, Register last_java_sp, AddressId entry_point, Register arg_1, Register arg_2);
+  static void call_VM(Register oop_result, Register last_java_sp, AddressId entry_point, Register arg_1, Register arg_2, Register arg_3);
 
   // bytecodes
   static void nop();

@@ -67,7 +67,7 @@ public:
 
   Address ref_addr() const;
   Register ref() const;
-  address slow_path() const;
+  AddressId slow_path() const;
 
   virtual void emit_code(MacroAssembler& masm);
 };

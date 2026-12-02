@@ -107,6 +107,7 @@ typedef const TypeFunc*(*TypeFunc_generator)();
 class OptoRuntime : public AllStatic {
   friend class Matcher;  // allow access to stub names
   friend class AOTCodeAddressTable;
+  friend class AddressDeclarations;
 
  private:
   // declare opto stub address/blob holder static fields

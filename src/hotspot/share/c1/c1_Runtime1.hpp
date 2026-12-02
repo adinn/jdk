@@ -46,6 +46,7 @@ class StubAssemblerCodeGenClosure: public Closure {
 class Runtime1: public AllStatic {
   friend class ArrayCopyStub;
   friend class AOTCodeAddressTable;
+  friend class AddressDeclarations;
 
 public:
   // statistics

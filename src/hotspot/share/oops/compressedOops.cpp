@@ -83,6 +83,9 @@ void CompressedOops::initialize(const ReservedHeapSpace& heap_space) {
          base() == nullptr, "invalid value");
   assert(shift() == LogMinObjAlignmentInBytes ||
          shift() == 0, "invalid value");
+
+  // publish base address
+  AddressDeclarations::add_computed(CompressedOops_base_addr_id, base_addr());
 #endif
 }
 

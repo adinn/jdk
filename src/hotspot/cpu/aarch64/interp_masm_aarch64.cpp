@@ -107,7 +107,7 @@ void InterpreterMacroAssembler::check_and_handle_popframe(Register java_thread) 
     tbnz(rscratch1, exact_log2(JavaThread::popframe_processing_bit), L);
     // Call Interpreter::remove_activation_preserving_args_entry() to get the
     // address of the same-named entrypoint in the generated interpreter code.
-    call_VM_leaf(CAST_FROM_FN_PTR(address, Interpreter::remove_activation_preserving_args_entry));
+    call_VM_leaf(Interpreter_remove_activation_preserving_args_entry_id);
     br(r0);
     bind(L);
   }
@@ -158,7 +158,7 @@ void InterpreterMacroAssembler::check_and_handle_earlyret(Register java_thread) 
     // same-named entrypoint in the generated interpreter code.
     ldr(rscratch1, Address(rthread, JavaThread::jvmti_thread_state_offset()));
     ldrw(rscratch1, Address(rscratch1, JvmtiThreadState::earlyret_tos_offset()));
-    call_VM_leaf(CAST_FROM_FN_PTR(address, Interpreter::remove_activation_early_entry), rscratch1);
+    call_VM_leaf(Interpreter_remove_activation_early_entry_id, rscratch1);
     br(r0);
     bind(L);
   }
@@ -204,8 +204,7 @@ void InterpreterMacroAssembler::get_method_counters(Register method,
   Label has_counters;
   ldr(mcs, Address(method, Method::method_counters_offset()));
   cbnz(mcs, has_counters);
-  call_VM(noreg, CAST_FROM_FN_PTR(address,
-          InterpreterRuntime::build_method_counters), method);
+  call_VM(noreg, InterpreterRuntime_build_method_counters_id, method);
   ldr(mcs, Address(method, Method::method_counters_offset()));
   cbz(mcs, skip); // No MethodCounters allocated, OutOfMemory
   bind(has_counters);
@@ -213,7 +212,7 @@ void InterpreterMacroAssembler::get_method_counters(Register method,
 
 void InterpreterMacroAssembler::read_flat_field(Register entry, Register obj) {
   assert(UseFieldFlattening, "Should be used only if field flattening is enabled");
-  call_VM(obj, CAST_FROM_FN_PTR(address, InterpreterRuntime::read_flat_field), obj, entry);
+  call_VM(obj, InterpreterRuntime_read_flat_field_id, obj, entry);
 }
 
 void InterpreterMacroAssembler::write_flat_field(Register entry, Register tmp1, Register tmp2, Register obj) {
@@ -227,11 +226,11 @@ void InterpreterMacroAssembler::write_flat_field(Register entry, Register tmp1, 
   null_check(r0); // FIXME JDK-8341120
 
   mov(tmp1, r0);
-  call_VM_leaf(CAST_FROM_FN_PTR(address, InterpreterRuntime::write_null_free_flat_field), obj, tmp1, entry);
+  call_VM_leaf(InterpreterRuntime_write_null_free_flat_field_id, obj, tmp1, entry);
   b(done);
 
   bind(slow_path);
-  call_VM(noreg, CAST_FROM_FN_PTR(address, InterpreterRuntime::write_flat_field), obj, r0, entry);
+  call_VM(noreg, InterpreterRuntime_write_flat_field_id, obj, r0, entry);
   bind(done);
 }
 
@@ -446,7 +445,7 @@ void InterpreterMacroAssembler::dispatch_base(TosState state,
     addw(rscratch2, rscratch1, Interpreter::distance_from_dispatch_table(state));
     ldr(rscratch2, Address(rdispatch, rscratch2, Address::uxtw(3)));
   } else {
-    mov(rscratch2, (address)table);
+    mov(rscratch2, BareAddress((address)table));
     ldr(rscratch2, Address(rscratch2, rscratch1, Address::uxtw(3)));
   }
   br(rscratch2);
@@ -548,16 +547,14 @@ void InterpreterMacroAssembler::remove_activation(TosState state,
   pop(state);
   if (throw_monitor_exception) {
     // Entry already unlocked, need to throw exception
-    call_VM(noreg, CAST_FROM_FN_PTR(address,
-                   InterpreterRuntime::throw_illegal_monitor_state_exception));
+    call_VM(noreg, InterpreterRuntime_throw_illegal_monitor_state_exception_id);
     should_not_reach_here();
   } else {
     // Monitor already unlocked during a stack unroll. If requested,
     // install an illegal_monitor_state_exception.  Continue with
     // stack unrolling.
     if (install_monitor_exception) {
-      call_VM(noreg, CAST_FROM_FN_PTR(address,
-                     InterpreterRuntime::new_illegal_monitor_state_exception));
+      call_VM(noreg, InterpreterRuntime_new_illegal_monitor_state_exception_id);
     }
     b(unlocked);
   }
@@ -597,9 +594,7 @@ void InterpreterMacroAssembler::remove_activation(TosState state,
 
     if (throw_monitor_exception) {
       // Throw exception
-      MacroAssembler::call_VM(noreg,
-                              CAST_FROM_FN_PTR(address, InterpreterRuntime::
-                                   throw_illegal_monitor_state_exception));
+      MacroAssembler::call_VM(noreg, InterpreterRuntime_throw_illegal_monitor_state_exception_id);
       should_not_reach_here();
     } else {
       // Stack unrolling. Unlock object and install illegal_monitor_exception.
@@ -611,9 +606,7 @@ void InterpreterMacroAssembler::remove_activation(TosState state,
       pop(state);
 
       if (install_monitor_exception) {
-        call_VM(noreg, CAST_FROM_FN_PTR(address,
-                                        InterpreterRuntime::
-                                        new_illegal_monitor_state_exception));
+        call_VM(noreg, InterpreterRuntime_new_illegal_monitor_state_exception_id);
       }
 
       b(restart);
@@ -644,7 +637,7 @@ void InterpreterMacroAssembler::remove_activation(TosState state,
   bind(slow_path);
   push(state);
   set_last_Java_frame(esp, rfp, pc(), rscratch1);
-  super_call_VM_leaf(CAST_FROM_FN_PTR(address, InterpreterRuntime::at_unwind), rthread);
+  super_call_VM_leaf(InterpreterRuntime_at_unwind_id, rthread);
   reset_last_Java_frame(true);
   pop(state);
   bind(fast_path);
@@ -678,10 +671,8 @@ void InterpreterMacroAssembler::remove_activation(TosState state,
 
     JFR_ONLY(leave_jfr_critical_section();)
 
-    call_VM_leaf(
-      CAST_FROM_FN_PTR(address, SharedRuntime::enable_stack_reserved_zone), rthread);
-    call_VM(noreg, CAST_FROM_FN_PTR(address,
-                   InterpreterRuntime::throw_delayed_StackOverflowError));
+    call_VM_leaf(SharedRuntime_enable_stack_reserved_zone_id, rthread);
+    call_VM(noreg, InterpreterRuntime_throw_delayed_StackOverflowError_id);
     should_not_reach_here();
 
     bind(no_reserved_zone_enabling);
@@ -775,9 +766,7 @@ void InterpreterMacroAssembler::lock_object(Register lock_reg)
   bind(slow_case);
 
   // Call the runtime routine for slow case
-  call_VM_preemptable(noreg,
-          CAST_FROM_FN_PTR(address, InterpreterRuntime::monitorenter),
-          lock_reg);
+  call_VM_preemptable(noreg, InterpreterRuntime_monitorenter_id, lock_reg);
 
   bind(done);
 }
@@ -818,7 +807,7 @@ void InterpreterMacroAssembler::unlock_object(Register lock_reg)
   bind(slow_case);
   // Call the runtime routine for slow case.
   str(obj_reg, Address(lock_reg, BasicObjectLock::obj_offset())); // restore obj
-  call_VM_leaf(CAST_FROM_FN_PTR(address, InterpreterRuntime::monitorexit), lock_reg);
+  call_VM_leaf(InterpreterRuntime_monitorexit_id, lock_reg);
   bind(done);
   restore_bcp();
 }
@@ -839,7 +828,7 @@ void InterpreterMacroAssembler::set_method_data_pointer_for_bcp() {
   // Test MDO to avoid the call if it is null.
   ldr(r0, Address(rmethod, in_bytes(Method::method_data_offset())));
   cbz(r0, set_mdp);
-  call_VM_leaf(CAST_FROM_FN_PTR(address, InterpreterRuntime::bcp_to_di), rmethod, rbcp);
+  call_VM_leaf(InterpreterRuntime_bcp_to_di_id, rmethod, rbcp);
   // r0: mdi
   // mdo is guaranteed to be non-zero here, we checked for it before the call.
   ldr(r1, Address(rmethod, in_bytes(Method::method_data_offset())));
@@ -870,8 +859,7 @@ void InterpreterMacroAssembler::verify_method_data_pointer() {
   // r1: method
   // rbcp: bcp // rbcp == 22
   // r3: mdp
-  call_VM_leaf(CAST_FROM_FN_PTR(address, InterpreterRuntime::verify_mdp),
-               r1, rbcp, r3);
+  call_VM_leaf(InterpreterRuntime_verify_mdp_id, r1, rbcp, r3);
   bind(verify_continue);
   ldp(r2, r3, Address(post(sp, 2 * wordSize)));
   ldp(r0, r1, Address(post(sp, 2 * wordSize)));
@@ -972,9 +960,7 @@ void InterpreterMacroAssembler::update_mdp_for_ret(Register return_bci) {
   assert(ProfileInterpreter, "must be profiling interpreter");
   // save/restore across call_VM
   stp(zr, return_bci, Address(pre(sp, -2 * wordSize)));
-  call_VM(noreg,
-          CAST_FROM_FN_PTR(address, InterpreterRuntime::update_mdp_for_ret),
-          return_bci);
+  call_VM(noreg, InterpreterRuntime_update_mdp_for_ret_id, return_bci);
   ldp(zr, return_bci, Address(post(sp, 2 * wordSize)));
 }
 
@@ -1327,23 +1313,19 @@ void InterpreterMacroAssembler::notify_method_entry() {
     Label L;
     ldrw(r3, Address(rthread, JavaThread::interp_only_mode_offset()));
     cbzw(r3, L);
-    call_VM(noreg, CAST_FROM_FN_PTR(address,
-                                    InterpreterRuntime::post_method_entry));
+    call_VM(noreg, InterpreterRuntime_post_method_entry_id);
     bind(L);
   }
 
   if (DTraceMethodProbes) {
     get_method(c_rarg1);
-    call_VM_leaf(CAST_FROM_FN_PTR(address, SharedRuntime::dtrace_method_entry),
-                 rthread, c_rarg1);
+    call_VM_leaf(SharedRuntime_dtrace_method_entry_id, rthread, c_rarg1);
   }
 
   // RedefineClasses() tracing support for obsolete method entry
   if (log_is_enabled(Trace, redefine, class, obsolete)) {
     get_method(c_rarg1);
-    call_VM_leaf(
-      CAST_FROM_FN_PTR(address, SharedRuntime::rc_trace_method_entry),
-      rthread, c_rarg1);
+    call_VM_leaf(SharedRuntime_rc_trace_method_entry_id, rthread, c_rarg1);
   }
 
  }
@@ -1372,8 +1354,7 @@ void InterpreterMacroAssembler::notify_method_exit(
     orrw(rscratch1, rscratch1, rscratch2);
     cbzw(rscratch1, L);
 
-    call_VM(noreg,
-            CAST_FROM_FN_PTR(address, InterpreterRuntime::post_method_exit));
+    call_VM(noreg, InterpreterRuntime_post_method_exit_id);
     bind(L);
     pop(state);
   }
@@ -1381,8 +1362,7 @@ void InterpreterMacroAssembler::notify_method_exit(
   if (DTraceMethodProbes) {
     push(state);
     get_method(c_rarg1);
-    call_VM_leaf(CAST_FROM_FN_PTR(address, SharedRuntime::dtrace_method_exit),
-                 rthread, c_rarg1);
+    call_VM_leaf(SharedRuntime_dtrace_method_exit_id, rthread, c_rarg1);
     pop(state);
   }
 }
@@ -1404,7 +1384,7 @@ void InterpreterMacroAssembler::increment_mask_and_jump(Address counter_addr,
   br(cond, *where);
 }
 
-void InterpreterMacroAssembler::call_VM_leaf_base(address entry_point,
+void InterpreterMacroAssembler::call_VM_leaf_base(AddressId entry_point,
                                                   int number_of_arguments) {
   // interpreter specific
   //
@@ -1429,7 +1409,7 @@ void InterpreterMacroAssembler::call_VM_base(Register oop_result,
                                              Register java_thread,
                                              Register last_java_sp,
                                              Label*   return_pc,
-                                             address  entry_point,
+                                             AddressId entry_point,
                                              int      number_of_arguments,
                                              bool     check_exceptions) {
   // interpreter specific
@@ -1460,7 +1440,7 @@ void InterpreterMacroAssembler::call_VM_base(Register oop_result,
 }
 
 void InterpreterMacroAssembler::call_VM_preemptable_helper(Register oop_result,
-                                                           address entry_point,
+                                                           AddressId entry_point,
                                                            int number_of_arguments,
                                                            bool check_exceptions) {
   assert(InterpreterRuntime::is_preemptable_call(entry_point), "VM call not preemptable, should use call_VM()");
@@ -1544,7 +1524,7 @@ static void pass_arg2(MacroAssembler* masm, Register arg) {
 }
 
 void InterpreterMacroAssembler::call_VM_preemptable(Register oop_result,
-                                         address entry_point,
+                                         AddressId entry_point,
                                          Register arg_1,
                                          bool check_exceptions) {
   pass_arg1(this, arg_1);
@@ -1552,7 +1532,7 @@ void InterpreterMacroAssembler::call_VM_preemptable(Register oop_result,
 }
 
 void InterpreterMacroAssembler::call_VM_preemptable(Register oop_result,
-                                         address entry_point,
+                                         AddressId entry_point,
                                          Register arg_1,
                                          Register arg_2,
                                          bool check_exceptions) {

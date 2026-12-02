@@ -31,6 +31,7 @@ class RuntimeStub;
 class CodeBlob;
 
 class DowncallLinker: AllStatic {
+  friend class AddressDeclarations;
 public:
   static RuntimeStub* make_downcall_stub(BasicType*,
                                          int num_args,

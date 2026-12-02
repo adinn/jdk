@@ -756,7 +756,7 @@ void MacroAssembler::call_VM_base(Register oop_result,
                                   Register java_thread,
                                   Register last_java_sp,
                                   Label*   return_pc,
-                                  address  entry_point,
+                                  AddressId  entry_point,
                                   int      number_of_arguments,
                                   bool     check_exceptions) {
    // determine java_thread register
@@ -822,7 +822,7 @@ void MacroAssembler::call_VM_base(Register oop_result,
   }
 }
 
-void MacroAssembler::call_VM_helper(Register oop_result, address entry_point, int number_of_arguments, bool check_exceptions) {
+void MacroAssembler::call_VM_helper(Register oop_result, AddressId entry_point, int number_of_arguments, bool check_exceptions) {
   call_VM_base(oop_result, noreg, noreg, nullptr, entry_point, number_of_arguments, check_exceptions);
 }
 
@@ -1035,13 +1035,13 @@ int MacroAssembler::ic_check(int end_alignment) {
 // Implementation of call_VM versions
 
 void MacroAssembler::call_VM(Register oop_result,
-                             address entry_point,
+                             AddressId entry_point,
                              bool check_exceptions) {
   call_VM_helper(oop_result, entry_point, 0, check_exceptions);
 }
 
 void MacroAssembler::call_VM(Register oop_result,
-                             address entry_point,
+                             AddressId entry_point,
                              Register arg_1,
                              bool check_exceptions) {
   pass_arg1(this, arg_1);
@@ -1049,7 +1049,7 @@ void MacroAssembler::call_VM(Register oop_result,
 }
 
 void MacroAssembler::call_VM(Register oop_result,
-                             address entry_point,
+                             AddressId entry_point,
                              Register arg_1,
                              Register arg_2,
                              bool check_exceptions) {
@@ -1060,7 +1060,7 @@ void MacroAssembler::call_VM(Register oop_result,
 }
 
 void MacroAssembler::call_VM(Register oop_result,
-                             address entry_point,
+                             AddressId entry_point,
                              Register arg_1,
                              Register arg_2,
                              Register arg_3,
@@ -1077,7 +1077,7 @@ void MacroAssembler::call_VM(Register oop_result,
 
 void MacroAssembler::call_VM(Register oop_result,
                              Register last_java_sp,
-                             address entry_point,
+                             AddressId entry_point,
                              int number_of_arguments,
                              bool check_exceptions) {
   call_VM_base(oop_result, rthread, last_java_sp, nullptr, entry_point, number_of_arguments, check_exceptions);
@@ -1085,7 +1085,7 @@ void MacroAssembler::call_VM(Register oop_result,
 
 void MacroAssembler::call_VM(Register oop_result,
                              Register last_java_sp,
-                             address entry_point,
+                             AddressId entry_point,
                              Register arg_1,
                              bool check_exceptions) {
   pass_arg1(this, arg_1);
@@ -1094,7 +1094,7 @@ void MacroAssembler::call_VM(Register oop_result,
 
 void MacroAssembler::call_VM(Register oop_result,
                              Register last_java_sp,
-                             address entry_point,
+                             AddressId entry_point,
                              Register arg_1,
                              Register arg_2,
                              bool check_exceptions) {
@@ -1107,7 +1107,7 @@ void MacroAssembler::call_VM(Register oop_result,
 
 void MacroAssembler::call_VM(Register oop_result,
                              Register last_java_sp,
-                             address entry_point,
+                             AddressId entry_point,
                              Register arg_1,
                              Register arg_2,
                              Register arg_3,
@@ -2309,7 +2309,7 @@ void MacroAssembler::profile_receiver_type(Register recv, Register mdp, int mdp_
 }
 
 
-void MacroAssembler::call_VM_leaf_base(address entry_point,
+void MacroAssembler::call_VM_leaf_base(AddressId entry_point,
                                        int number_of_arguments,
                                        Label *retaddr) {
   Label E, L;
@@ -2328,23 +2328,23 @@ void MacroAssembler::call_VM_leaf_base(address entry_point,
   reinitialize_ptrue();
 }
 
-void MacroAssembler::call_VM_leaf(address entry_point, int number_of_arguments) {
+void MacroAssembler::call_VM_leaf(AddressId entry_point, int number_of_arguments) {
   call_VM_leaf_base(entry_point, number_of_arguments);
 }
 
-void MacroAssembler::call_VM_leaf(address entry_point, Register arg_0) {
+void MacroAssembler::call_VM_leaf(AddressId entry_point, Register arg_0) {
   pass_arg0(this, arg_0);
   call_VM_leaf_base(entry_point, 1);
 }
 
-void MacroAssembler::call_VM_leaf(address entry_point, Register arg_0, Register arg_1) {
+void MacroAssembler::call_VM_leaf(AddressId entry_point, Register arg_0, Register arg_1) {
   assert_different_registers(arg_1, c_rarg0);
   pass_arg0(this, arg_0);
   pass_arg1(this, arg_1);
   call_VM_leaf_base(entry_point, 2);
 }
 
-void MacroAssembler::call_VM_leaf(address entry_point, Register arg_0,
+void MacroAssembler::call_VM_leaf(AddressId entry_point, Register arg_0,
                                   Register arg_1, Register arg_2) {
   assert_different_registers(arg_1, c_rarg0);
   assert_different_registers(arg_2, c_rarg0, c_rarg1);
@@ -2354,16 +2354,16 @@ void MacroAssembler::call_VM_leaf(address entry_point, Register arg_0,
   call_VM_leaf_base(entry_point, 3);
 }
 
-void MacroAssembler::super_call_VM_leaf(address entry_point) {
+void MacroAssembler::super_call_VM_leaf(AddressId entry_point) {
   MacroAssembler::call_VM_leaf_base(entry_point, 1);
 }
 
-void MacroAssembler::super_call_VM_leaf(address entry_point, Register arg_0) {
+void MacroAssembler::super_call_VM_leaf(AddressId entry_point, Register arg_0) {
   pass_arg0(this, arg_0);
   MacroAssembler::call_VM_leaf_base(entry_point, 1);
 }
 
-void MacroAssembler::super_call_VM_leaf(address entry_point, Register arg_0, Register arg_1) {
+void MacroAssembler::super_call_VM_leaf(AddressId entry_point, Register arg_0, Register arg_1) {
 
   assert_different_registers(arg_0, c_rarg1);
   pass_arg1(this, arg_1);
@@ -2371,7 +2371,7 @@ void MacroAssembler::super_call_VM_leaf(address entry_point, Register arg_0, Reg
   MacroAssembler::call_VM_leaf_base(entry_point, 2);
 }
 
-void MacroAssembler::super_call_VM_leaf(address entry_point, Register arg_0, Register arg_1, Register arg_2) {
+void MacroAssembler::super_call_VM_leaf(AddressId entry_point, Register arg_0, Register arg_1, Register arg_2) {
   assert_different_registers(arg_0, c_rarg1, c_rarg2);
   assert_different_registers(arg_1, c_rarg2);
   pass_arg2(this, arg_2);
@@ -2380,7 +2380,7 @@ void MacroAssembler::super_call_VM_leaf(address entry_point, Register arg_0, Reg
   MacroAssembler::call_VM_leaf_base(entry_point, 3);
 }
 
-void MacroAssembler::super_call_VM_leaf(address entry_point, Register arg_0, Register arg_1, Register arg_2, Register arg_3) {
+void MacroAssembler::super_call_VM_leaf(AddressId entry_point, Register arg_0, Register arg_1, Register arg_2, Register arg_3) {
   assert_different_registers(arg_0, c_rarg1, c_rarg2, c_rarg3);
   assert_different_registers(arg_1, c_rarg2, c_rarg3);
   assert_different_registers(arg_2, c_rarg3);
@@ -3455,7 +3455,7 @@ void MacroAssembler::verify_heapbase(const char* msg) {
   if (CheckCompressedOops) {
     Label ok;
     push(1 << rscratch1->encoding(), sp); // cmpptr trashes rscratch1
-    cmpptr(rheapbase, ExternalAddress(CompressedOops::base_addr()));
+    cmpptr(rheapbase, ExternalAddress(CompressedOops_base_addr_id));
     br(Assembler::EQ, ok);
     stop(msg);
     bind(ok);
@@ -3627,7 +3627,7 @@ void MacroAssembler::reinit_heapbase()
     if (Universe::is_fully_initialized() && !AOTCodeCache::is_on_for_dump()) {
       mov(rheapbase, CompressedOops::base());
     } else {
-      lea(rheapbase, ExternalAddress(CompressedOops::base_addr()));
+      lea(rheapbase, ExternalAddress(CompressedOops_base_addr_id));
       ldr(rheapbase, Address(rheapbase));
     }
   }
@@ -5555,7 +5555,7 @@ void MacroAssembler::emit_encode_klass_not_null(Register dst, Register src, Regi
     // Note that we only need to do this for base. The encoding shift would be the
     // same between build time and runtime: the standard precomputed shift.
     assert(shift == ArchiveBuilder::precomputed_narrow_klass_shift(), "unexpected compressed klass shift!");
-    lea(tmp, ExternalAddress(CompressedKlassPointers::base_addr()));
+    lea(tmp, ExternalAddress(CompressedKlassPointers_base_addr_id));
     ldr(tmp, tmp);
     sub(dst, src, tmp);
     lsr(dst, dst, shift);
@@ -5612,7 +5612,7 @@ void MacroAssembler::emit_decode_klass_not_null(Register dst, Register src, Regi
     // Note that we only need to do this for base. The encoding shift would be the
     // same between build time and runtime: the standard precomputed shift.
     assert(shift == ArchiveBuilder::precomputed_narrow_klass_shift(), "unexpected compressed klass shift!");
-    lea(tmp, ExternalAddress(CompressedKlassPointers::base_addr()));
+    lea(tmp, ExternalAddress(CompressedKlassPointers_base_addr_id));
     ldr(tmp, tmp);
     add(dst, tmp,  src, LSL,  shift);
     return;
@@ -5919,8 +5919,7 @@ void MacroAssembler::adrp(Register reg1, const Address &dest, uint64_t &byte_off
 void MacroAssembler::load_byte_map_base(Register reg) {
 #if INCLUDE_CDS
   if (AOTCodeCache::is_on_for_dump()) {
-    address byte_map_base_adr = AOTRuntimeConstants::card_table_base_address();
-    lea(reg, ExternalAddress(byte_map_base_adr));
+    lea(reg, ExternalAddress(AOTRuntimeConstants_card_table_base_address_id));
     ldr(reg, Address(reg));
     return;
   }
@@ -7155,9 +7154,9 @@ int MacroAssembler::store_value_type_fields_to_buf(ciValueKlass* vk, bool from_i
   mov(r0, r0_preserved);
 
   if (from_interpreter) {
-    super_call_VM_leaf(SharedRuntime::store_value_type_fields_to_buf_entry());
+    super_call_VM_leaf(SharedRuntime_store_value_type_fields_to_buf_id);
   } else {
-    far_call(RuntimeAddress(SharedRuntime::store_value_type_fields_to_buf_entry()));
+    far_call(RuntimeAddress(SharedRuntime_store_value_type_fields_to_buf_id));
     call_offset = offset();
   }
   membar(Assembler::StoreStore);

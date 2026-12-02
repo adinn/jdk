@@ -40,6 +40,7 @@ class CodeBuffer;
 // that cannot/should not be dealt with in assembly and needs C support.
 
 class InterpreterRuntime: AllStatic {
+  friend class AddressDeclarations;
  private:
 
   static void      set_bcp_and_mdp(address bcp, JavaThread* current);
@@ -181,7 +182,7 @@ private:
   static MethodCounters* build_method_counters(JavaThread* current, Method* m);
 
   // Virtual Thread Preemption
-  DEBUG_ONLY(static bool is_preemptable_call(address entry_point);)
+  DEBUG_ONLY(static bool is_preemptable_call(AddressId entry_point);)
 
   DEBUG_ONLY(static void generate_oop_map_alot();)
 };

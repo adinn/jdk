@@ -30,6 +30,7 @@
 #include "asm/register.hpp"
 #include "cppstdlib/type_traits.hpp"
 #include "metaprogramming/enableIf.hpp"
+#include "runtime/addressDeclarations.hpp"
 #include "utilities/checkedCast.hpp"
 #include "utilities/debug.hpp"
 #include "utilities/globalDefinitions.hpp"
@@ -675,10 +676,20 @@ class Address {
 // Convenience classes
 class RuntimeAddress: public Address {
 
+private:
+  AddressId _id;
+
   public:
 
-  RuntimeAddress(address target) : Address(target, relocInfo::runtime_call_type) {}
+  // leave this available until we fix up the machinery for
+  // RuntimeAddress(AddressId id);
 
+  RuntimeAddress(address target, AddressId id = AddressId::NO_ADDRESSID) : Address(target, relocInfo::runtime_call_type) { _id = id; }
+
+  // we only allow external address wrappers to be created using a
+  // registered address id so we can be sure all external targets are
+  // correctly pre-enumerated.
+  RuntimeAddress(AddressId id) : RuntimeAddress(AddressDeclarations::target(id), id) {}
 };
 
 class OopAddress: public Address {
@@ -691,6 +702,8 @@ class OopAddress: public Address {
 
 class ExternalAddress: public Address {
  private:
+  AddressId _id;
+
   static relocInfo::relocType reloc_for_target(address target) {
     // Sometimes ExternalAddress is used for values which aren't
     // exactly addresses, like the card table base.
@@ -701,8 +714,18 @@ class ExternalAddress: public Address {
 
  public:
 
-  ExternalAddress(address target) : Address(target, reloc_for_target(target)) {}
+  // leave this available until we fix up the machinery for
+  // ExternalAddress(AddressId id);
+  //
+  // Eventually we also need to assert the following condition
+  // (rspec().type() == relocInfo::none || _id != AddressId::NO_ADDRESSID)
 
+  ExternalAddress(address target, AddressId id = AddressId::NO_ADDRESSID) : Address(target, reloc_for_target(target)) { _id = id; }
+
+  // we only allow external address wrappers to be created using a
+  // registered address id so we can be sure all external targets are
+  // correctly pre-enumerated.
+  ExternalAddress(AddressId id) : ExternalAddress(AddressDeclarations::target(id), id) {}
 };
 
 class InternalAddress: public Address {
@@ -710,6 +733,30 @@ class InternalAddress: public Address {
   public:
 
   InternalAddress(address target) : Address(target, relocInfo::internal_word_type) {}
+};
+
+// for special use only. normal compiler and stub generator code
+// should specify addresses using RuntimeAddress or ExternalAddress
+// when attempting to load addresses of generated code/data, static
+// C++ functions or data addresses.  If you don't know what this is
+// for then don't use it.
+class BareAddress: public Address {
+
+  public:
+
+  BareAddress(address target) : Address(target, relocInfo::none) {}
+};
+
+// for special use only. normal compiler and stub generator code
+// should specify addresses using RuntimeAddress or ExternalAddress
+// when attempting to load addresses of generated code/data, static
+// C++ functions or data addresses.  If you don't know what this is
+// for then don't use it.
+class BarePointer: public Address {
+
+  public:
+
+  BarePointer(uintptr_t ptr) : Address((address)ptr, relocInfo::none) {}
 };
 
 const int FPUStateSizeInWords = FloatRegister::number_of_registers * FloatRegister::save_slots_per_register;

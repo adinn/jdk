@@ -55,6 +55,8 @@ void ContinuationEntry::set_enter_code(nmethod* nm, int interpreted_entry_offset
   assert(_enter_special->code_contains(compiled_entry()),    "entry not in enterSpecial");
   assert(_enter_special->code_contains(interpreted_entry()), "entry not in enterSpecial");
   assert(interpreted_entry() < compiled_entry(), "unexpected code layout");
+  // publish the thaw_call_pc address now that it is assigned
+  AddressDeclarations::add_computed(ContinuationEntry_thaw_call_pc_address_id, ContinuationEntry::thaw_call_pc_address());
 }
 
 address ContinuationEntry::compiled_entry() {
