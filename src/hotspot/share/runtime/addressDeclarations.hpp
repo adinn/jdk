@@ -205,9 +205,9 @@
   do_literal(InterpreterRuntime, throw_delayed_StackOverflowError)      \
   do_literal(InterpreterRuntime, trace_bytecode)                        \
   do_literal(InterpreterRuntime, update_mdp_for_ret)                    \
-  do_literal(InterpreterRuntime, verify_mdp)                            \
   do_literal(InterpreterRuntime, write_flat_field)                      \
   do_literal(InterpreterRuntime, write_null_free_flat_field)            \
+  NOT_PRODUCT(do_literal(InterpreterRuntime, verify_mdp))               \
   AARCH64_ONLY(NOT_ZERO(do_literal(JavaThread, aarch64_get_thread_helper))) \
   AARCH64_ONLY(do_literal(JavaThread, verify_cross_modify_fence_failure)) \
   JFR_ONLY(do_literal(JfrIntrinsicSupport, return_lease)                \
@@ -256,7 +256,6 @@
                  do_literal(Runtime1, counter_overflow)                 \
                  do_literal(Runtime1, deoptimize)                       \
                  do_literal(Runtime1, exception_handler_for_pc)         \
-                 do_literal(Runtime1, increment_throw_count)            \
                  do_literal(Runtime1, is_instance_of)                   \
                  do_literal(Runtime1, load_flat_array)                  \
                  do_literal(Runtime1, monitorenter)                     \
@@ -283,6 +282,7 @@
                  do_literal(Runtime1, throw_range_check_exception)      \
                  do_literal(Runtime1, trace_block_entry)                \
                  do_literal(Runtime1, unimplemented_entry)              \
+                 NOT_PRODUCT(do_literal(Runtime1, increment_throw_count)) \
                  )                                                      \
   do_literal(SafepointSynchronize, handle_polling_page_exception)       \
   do_literal(SharedRuntime, allocate_value_types)                       \
